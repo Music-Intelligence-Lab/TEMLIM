@@ -1,4 +1,35 @@
-# Data layout
+# Data
+
+`data/library/` holds the recordings of the paper: 15 takes of one performer with two sensor gloves
+(55 min in total), recorded on 17 November 2026, and the letter model trained on the three Record takes.
+
+| Take | Workflow | Minutes | Strokes | Ground truth |
+|---|---|---|---|---|
+| `20261117-095956-034978_record_Record_1` | Record | 3.9 | 324 | yes |
+| `20261117-100709-251620_record_Record_2` | Record | 4.1 | 317 | yes |
+| `20261117-102310-969336_record_Record_3` | Record | 2.6 | 271 | yes |
+| `20261117-180213-737458_perform_Perform_1` | Perform | 4.6 | 314 | yes |
+| `20261117-181216-570403_perform_Perform_3` | Perform | 2.5 | 173 | yes |
+| `20261117-200153-493902_perform_Perform_2` | Perform | 4.2 | 315 | yes |
+| `20261117-203255-667388_adapt_PerformLearn_1` | Perform + learn | 4.1 | 324 | yes |
+| `20261117-203856-097048_adapt_PerformLearn_2` | Perform + learn | 3.8 | 322 | yes |
+| `20261117-211336-127139_adapt_PerformLearn_3` | Perform + learn | 3.9 | 324 | yes |
+| `20261117-212201-698691_teach_TeachSaved_1` | Teach, saved space | 2.6 | 234 | yes |
+| `20261117-212500-261021_teach_TeachSaved_2` | Teach, saved space | 3.0 | 238 | yes |
+| `20261117-212819-174732_teach_TeachSaved_3` | Teach, saved space | 2.4 | 172 | yes |
+| `20261117-215740-530503_teach_TeachFresh_1` | Teach, fresh space | 5.4 | 365 | yes |
+| `20261117-220412-547501_teach_TeachFresh_2` | Teach, fresh space | 4.5 | 352 | yes |
+| `20261117-220902-928524_teach_TeachFresh_3` | Teach, fresh space | 3.2 | 267 | yes |
+
+- The three Record takes are the training material; the twelve other takes are scored
+  (`python -m motion_tokens results`, see `experiments/README.md`).
+- `models/trained.npz` is the model the Perform, Perform + learn and Teach (saved space) takes were performed with.
+  `python -m motion_tokens results` retrains it from the Record takes for every seed; the stored copy is used for the
+  replay of each take in its own workflow and for the quick start.
+- `raw.npz` holds every native sensor sample as received. `script.json` is the script written before the take,
+  `structure.json` the ground truth written by `annotate`; the other files were written by the engine during the take.
+
+## Layout
 
 Recordings, takes and models are read from this folder (paths in `motion_tokens/paths.py`). Raw recordings are
 read-only for the code; every derived output is written under `results/`.

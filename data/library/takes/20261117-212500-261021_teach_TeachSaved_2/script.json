@@ -1,0 +1,62 @@
+{
+ "take": "TeachSaved_2",
+ "mode": "teach (saved space)",
+ "seed": 20261127,
+ "words": {
+  "A": 8.0,
+  "B": 7.0,
+  "C": 10.0
+ },
+ "sections": [
+  {
+   "phase": "mixed",
+   "spaced": false,
+   "order": [
+    "C",
+    "B",
+    "A",
+    "C",
+    "B",
+    "A"
+   ]
+  },
+  {
+   "phase": "mixed",
+   "spaced": false,
+   "order": [
+    "B",
+    "C",
+    "A",
+    "B",
+    "A",
+    "C",
+    "A"
+   ]
+  },
+  {
+   "phase": "mixed",
+   "spaced": false,
+   "order": [
+    "C",
+    "A",
+    "C",
+    "B",
+    "A",
+    "B"
+   ]
+  },
+  {
+   "phase": "mixed",
+   "spaced": false,
+   "order": [
+    "A",
+    "B",
+    "C",
+    "B",
+    "A",
+    "C"
+   ]
+  }
+ ],
+ "written": "declared after the take"
+}

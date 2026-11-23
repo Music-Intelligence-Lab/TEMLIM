@@ -5,11 +5,11 @@
 Motion Tokens turns unlabeled wearable sensor data into discrete motion tokens (letters) during a performance and
 uses them to steer harmony in real time. A causal segmenter cuts the sensor stream into strokes, an online
 Dirichlet-process Gaussian mixture (DP-GMM) assigns each stroke a token without labels or a preset vocabulary size,
-and a harmonic response policy maps tokens, finger closure and stillness to MIDI. The same engine runs live with
+and a music response policy maps tokens, finger closure and stillness to MIDI. The same engine runs live with
 two sensor gloves and offline on recorded takes.
 
 This repository contains the complete method, the performer application, the evaluation protocol and the scripts
-that produce the results of the paper.
+that produce the results of the paper, with the recordings they are computed from.
 
 ## Contents
 
@@ -30,13 +30,13 @@ Motion-Tokens/
 ├── experiments/              paper results, tables, figures, label-free parameter studies
 ├── tests/                    synthetic and real-data tests
 ├── docs/                     recording protocol, sensor gloves
-└── data/                     recordings, takes and models (layout in data/README.md)
+└── data/library/            the 15 recorded takes of the paper and the trained model (data/README.md)
 ```
 
 ## Installation
 
 ```powershell
-git clone <repository url> Motion-Tokens
+git clone https://github.com/helenejabbour/Motion-Tokens.git
 cd Motion-Tokens
 pip install -r requirements.txt
 ```
@@ -48,11 +48,11 @@ API and a virtual port (loopMIDI); on other systems use `--midi dry-run`, which 
 
 ## Quick start
 
-Replay a kept take through a trained model, as fast as possible (no gloves needed). The new take, with its chords
-and `music.mid`, is kept in `data/library/takes/` and not used for training:
+Replay a recorded take through the trained model, as fast as possible (no gloves needed). The new take, with its
+chords and `music.mid`, is kept in `data/library/takes/` and not used for training:
 
 ```powershell
-python -m motion_tokens take --mode perform --model <model> --replay data/library/takes/<take> --speed 0 --decide y --no-train
+python -m motion_tokens take --mode perform --model trained --replay data/library/takes/20261117-200153-493902_perform_Perform_2 --speed 0 --decide y --no-train
 ```
 
 Performer application:
@@ -114,7 +114,7 @@ space. A new letter stays tentative until a second stroke joins it within 40 str
 vocabulary holds at most 36 letters. The confidence of a stroke is its letter's posterior probability at a temperature
 fitted without labels on mined repetition pairs. (`motion_tokens/model/`)
 
-**Chord lane.** A confirmed letter sounds a chord slot on a pad (channel 1) and a bass (channel 2). In a major key the
+**Chord lane.** A confirmed token sounds a chord on a pad (channel 1) and a bass (channel 2). In a major key the
 chord set holds the six diatonic triads, their diatonic sevenths (Imaj7, ii7, iii7, IVmaj7, V7, vi7) and five triads
 borrowed from the parallel minor (♭III, iv, v, ♭VI, ♭VII); slots are defined relative to the key and follow it through
 modulations (`motion_tokens/music/chords.py`). Trained letters are placed by maximizing
@@ -158,8 +158,8 @@ The recording and evaluation protocol is in [docs/recording_protocol.md](docs/re
 python -m motion_tokens results
 ```
 
-replays every scored take through the real-time engine in the four workflows (five seeds; one run for Teach on a fresh
-space) and writes `results/paper/results/` with `results.json`, the tables, the figures and `REPORT.md`. Every take,
+trains the letter model on the three Record takes in `data/library/takes/`, replays the twelve scored takes through
+the real-time engine in the four workflows (five seeds; one run for Teach on a fresh space) and writes `results/paper/results/` with `results.json`, the tables, the figures and `REPORT.md`. Every take,
 model and result carries the method fingerprint of `FREEZE.json` (`python -m motion_tokens freeze`).
 
 ## Sensor gloves
@@ -189,3 +189,7 @@ The tests need neither gloves nor a MIDI device; the real-data tests run when th
   note   = {Under review}
 }
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE).

@@ -1,0 +1,67 @@
+{
+ "take": "Record_3",
+ "mode": "record",
+ "seed": 20261119,
+ "words": {
+  "A": 8.0,
+  "B": 7.0,
+  "C": 10.0
+ },
+ "sections": [
+  {
+   "phase": "mixed",
+   "spaced": false,
+   "order": [
+    "A",
+    "B",
+    "C",
+    "C",
+    "B",
+    "A",
+    "C",
+    "C",
+    "B",
+    "C",
+    "A",
+    "C",
+    "B",
+    "A",
+    "B",
+    "C",
+    "A",
+    "B",
+    "A",
+    "C"
+   ],
+   "kind": "freestyle"
+  },
+  {
+   "phase": "mixed",
+   "spaced": false,
+   "order": [
+    "A",
+    "B",
+    "C",
+    "C",
+    "B",
+    "A",
+    "C"
+   ],
+   "kind": "freestyle"
+  },
+  {
+   "phase": "mixed",
+   "spaced": false,
+   "order": [
+    "C",
+    "A",
+    "B",
+    "C",
+    "A"
+   ],
+   "kind": "freestyle"
+  }
+ ],
+ "written": "declared after the take",
+ "declared_note": "performer: freestyle, no rests between words; three continuous passages separated by rests; planned script not performed"
+}

@@ -1,0 +1,64 @@
+{
+ "take": "PerformLearn_1",
+ "mode": "adapt",
+ "seed": 20261123,
+ "words": {
+  "A": 8.0,
+  "B": 7.0,
+  "C": 10.0
+ },
+ "sections": [
+  {
+   "phase": "block",
+   "spaced": true,
+   "order": [
+    "B",
+    "B",
+    "B",
+    "C",
+    "C",
+    "C",
+    "A",
+    "A",
+    "A"
+   ]
+  },
+  {
+   "phase": "mixed",
+   "spaced": true,
+   "order": [
+    "C",
+    "A",
+    "B",
+    "A",
+    "C",
+    "A",
+    "B",
+    "C",
+    "B",
+    "A",
+    "B",
+    "C"
+   ]
+  },
+  {
+   "phase": "mixed",
+   "spaced": false,
+   "order": [
+    "A",
+    "B",
+    "C",
+    "A",
+    "C",
+    "B",
+    "C",
+    "A",
+    "B",
+    "A",
+    "B",
+    "C"
+   ]
+  }
+ ],
+ "written": "before the take"
+}

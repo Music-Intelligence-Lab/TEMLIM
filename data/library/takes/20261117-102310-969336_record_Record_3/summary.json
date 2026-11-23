@@ -1,0 +1,204 @@
+{
+ "mode": "record",
+ "model": null,
+ "source": "gloves",
+ "speed": 1.0,
+ "realtime": true,
+ "freeze": {
+  "id": "5bb5ad51172c",
+  "frozen_id": "5bb5ad51172c",
+  "as_frozen": true
+ },
+ "latency_ms": {
+  "transport_left": {
+   "n": 15747,
+   "p50": 3.6508000002868357,
+   "p95": 10.695209999084907,
+   "p99": 14.449281999641231,
+   "max": 31.622099999367492,
+   "mean": 4.364190010648114,
+   "sd": 3.2532450293081094
+  },
+  "transport_right": {
+   "n": 15750,
+   "p50": 5.667299999913666,
+   "p95": 13.516665000497595,
+   "p99": 20.827768999452022,
+   "max": 45.332300000154646,
+   "mean": 6.065210038081811,
+   "sd": 4.271032893651512
+  },
+  "valley_to_commit": {
+   "n": 271,
+   "p50": 30.000000000654836,
+   "p95": 105.00000000229193,
+   "p99": 186.00000000269597,
+   "max": 270.0000000058935,
+   "mean": 34.98154981613755,
+   "sd": 40.38444897092185
+  },
+  "decision": {
+   "n": 271,
+   "p50": 12.736399321511271,
+   "p95": 20.152949186467595,
+   "p99": 23.823519349662096,
+   "max": 32.78419997150195,
+   "mean": 12.187429672295497,
+   "sd": 4.7351242243741085
+  }
+ },
+ "music_events": {},
+ "calib_speed_max": 0.14024478638816754,
+ "encoder_fit_ms": null,
+ "replay_late_excluded": 0,
+ "stroke_reasons": {
+  "stop": 98,
+  "valley": 173
+ },
+ "error": null,
+ "queue_drops": 0,
+ "invalid_grid_rows": 0,
+ "training_end": null,
+ "bootstrap_strokes": 0,
+ "strokes": 271,
+ "letters": null,
+ "chords": 0,
+ "modulations": 0,
+ "duration_s": 157.400000001202,
+ "wall_s": 167.23623418807983,
+ "midi": {
+  "mode": "offline",
+  "counts": {
+   "cancelled_on_close": 0
+  },
+  "lateness_ms": null
+ },
+ "compute_ms": {
+  "row": {
+   "p50": 0.17589999970368808,
+   "p95": 0.4048999999213265,
+   "p99": 1.0489599995707979,
+   "max": 4.128399999899557,
+   "n": 15741
+  },
+  "stroke": {
+   "p50": 0.6617999997615698,
+   "p95": 1.1801999999079271,
+   "p99": 1.6849699997692407,
+   "max": 2.2748999999748776,
+   "n": 271
+  }
+ },
+ "link": [
+  {
+   "name": "Gluvn_L",
+   "connected": false,
+   "stale": false,
+   "latency_ms_p50": 3.4786999995048973,
+   "latency_ms_p95": 10.512699999708275,
+   "packets": 15747,
+   "samples": 15747,
+   "gaps": 0,
+   "gap_samples": 0,
+   "resent": 0,
+   "crc": 19,
+   "reconnects": 0,
+   "resumed": 0,
+   "status": {
+    "hand": "l",
+    "battery": 49,
+    "queue_high": 1,
+    "dropped": 0,
+    "retries": 0,
+    "reconnects": 1,
+    "skipped": 0,
+    "seq": 15700,
+    "conn_interval_us": 7500,
+    "mtu": 247
+   },
+   "connected_at": 4561.8206945,
+   "last_rx": 4728.0369524,
+   "invalid": 19,
+   "wrong_hand": 0,
+   "duplicates": 0,
+   "imu_stale": 0,
+   "reboots": 1,
+   "watchdog": 0,
+   "last_sample": 4728.0369524,
+   "pre_info_samples": 0,
+   "resend_requests_dropped": 0,
+   "calibration": {
+    "ok": true,
+    "result": "success",
+    "reason": null,
+    "seconds": 8.60158330000013,
+    "result_before": "success",
+    "gyro_bias_dps_before": [
+     -16.3764,
+     44.1424,
+     -36.1123
+    ],
+    "gyro_bias_dps_after": [
+     -16.6926,
+     44.3971,
+     -36.7416
+    ]
+   }
+  },
+  {
+   "name": "Gluvn_R",
+   "connected": false,
+   "stale": false,
+   "latency_ms_p50": 5.818400000862312,
+   "latency_ms_p95": 14.314300000478397,
+   "packets": 15750,
+   "samples": 15750,
+   "gaps": 0,
+   "gap_samples": 0,
+   "resent": 0,
+   "crc": 13,
+   "reconnects": 0,
+   "resumed": 0,
+   "status": {
+    "hand": "r",
+    "battery": 41,
+    "queue_high": 1,
+    "dropped": 0,
+    "retries": 0,
+    "reconnects": 1,
+    "skipped": 0,
+    "seq": 15700,
+    "conn_interval_us": 7500,
+    "mtu": 247
+   },
+   "connected_at": 4561.9179667,
+   "last_rx": 4728.0823692,
+   "invalid": 13,
+   "wrong_hand": 0,
+   "duplicates": 0,
+   "imu_stale": 0,
+   "reboots": 1,
+   "watchdog": 0,
+   "last_sample": 4728.0823692,
+   "pre_info_samples": 0,
+   "resend_requests_dropped": 0,
+   "calibration": {
+    "ok": true,
+    "result": "success",
+    "reason": null,
+    "seconds": 8.541457399999672,
+    "result_before": "success",
+    "gyro_bias_dps_before": [
+     -1.0464,
+     4.1034,
+     -0.2151
+    ],
+    "gyro_bias_dps_after": [
+     -1.6522,
+     3.3016,
+     -1.2194
+    ]
+   }
+  }
+ ]
+}

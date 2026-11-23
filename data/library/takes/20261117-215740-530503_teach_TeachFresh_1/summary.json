@@ -1,0 +1,274 @@
+{
+ "mode": "teach",
+ "model": null,
+ "source": "gloves",
+ "speed": 1.0,
+ "realtime": true,
+ "freeze": {
+  "id": "a8e0aadb4e83",
+  "frozen_id": "a8e0aadb4e83",
+  "as_frozen": true
+ },
+ "latency_ms": {
+  "transport_left": {
+   "n": 32514,
+   "p50": 3.6466499987000134,
+   "p95": 12.761740003406882,
+   "p99": 15.671747999440413,
+   "max": 34.85930000169901,
+   "mean": 4.569447539924372,
+   "sd": 3.47747828920258
+  },
+  "transport_right": {
+   "n": 32611,
+   "p50": 5.777800004580058,
+   "p95": 14.612349998060381,
+   "p99": 21.151599999575414,
+   "max": 43.91730000497773,
+   "mean": 6.7596919521757215,
+   "sd": 4.542149665459391
+  },
+  "valley_to_commit": {
+   "n": 365,
+   "p50": 0.0,
+   "p95": 70.00000001426088,
+   "p99": 133.60000002721804,
+   "max": 210.00000004278263,
+   "mean": 24.493150689921418,
+   "sd": 32.70588037428396
+  },
+  "decision": {
+   "n": 365,
+   "p50": 13.678288909432013,
+   "p95": 23.18701753683854,
+   "p99": 27.413894656929187,
+   "max": 33.52336153329816,
+   "mean": 14.51968661587596,
+   "sd": 4.723530210037227
+  },
+  "midi_stroke": {
+   "n": 945,
+   "p50": 16.92608024313813,
+   "p95": 28.24391315807588,
+   "p99": 31.394294901401732,
+   "max": 37.97206153831212,
+   "mean": 18.047581696240712,
+   "sd": 5.322832460899071
+  },
+  "midi_accent": {
+   "n": 182,
+   "p50": 14.052700353204273,
+   "p95": 24.077479063998904,
+   "p99": 28.344464198962644,
+   "max": 37.254854425555095,
+   "mean": 15.13909066360921,
+   "sd": 4.862264453212754
+  },
+  "midi_cc": {
+   "n": 8308,
+   "p50": 14.34036089995061,
+   "p95": 24.97036340791965,
+   "p99": 31.29077408390008,
+   "max": 383.66738086915575,
+   "mean": 15.862430801757899,
+   "sd": 12.364555539330693
+  }
+ },
+ "music_events": {
+  "letter": 235,
+  "hold": 29,
+  "cadence": 6,
+  "modulation": 6,
+  "home": 2,
+  "passing": 5
+ },
+ "calib_speed_max": 0.1143178912176967,
+ "encoder_fit_ms": 375.92659999791067,
+ "replay_late_excluded": 0,
+ "stroke_reasons": {
+  "stop": 199,
+  "valley": 166
+ },
+ "error": null,
+ "queue_drops": 0,
+ "invalid_grid_rows": 89,
+ "training_end": 46332.78000001913,
+ "bootstrap_strokes": 96,
+ "strokes": 365,
+ "letters": {
+  "k": 9,
+  "permanent": 9,
+  "ids": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "counts": [
+   131.0,
+   41.0,
+   53.0,
+   63.0,
+   38.0,
+   13.0,
+   14.0,
+   4.0,
+   7.0
+  ],
+  "births": 3,
+  "expiries": 1
+ },
+ "chords": 235,
+ "modulations": 6,
+ "duration_s": 325.09000006622955,
+ "wall_s": 336.4801287651062,
+ "midi": {
+  "mode": "winmm",
+  "counts": {
+   "cc": 8308,
+   "on": 1163,
+   "off": 1163,
+   "cancelled_on_close": 0
+  },
+  "lateness_ms": {
+   "p50": 14.606394983275095,
+   "p95": 25.58106664037041,
+   "p99": 31.16452459173158,
+   "max": 383.66738086915575,
+   "n": 10630
+  }
+ },
+ "compute_ms": {
+  "row": {
+   "p50": 0.23640000290470198,
+   "p95": 0.5697549979231552,
+   "p99": 1.3354919986159073,
+   "max": 377.4083999960567,
+   "n": 32510
+  },
+  "stroke": {
+   "p50": 1.3838000013493001,
+   "p95": 2.351399998588022,
+   "p99": 3.168824003078039,
+   "max": 6.059600003936794,
+   "n": 269
+  }
+ },
+ "link": [
+  {
+   "name": "Gluvn_L",
+   "connected": false,
+   "stale": false,
+   "latency_ms_p50": 3.6113000023760833,
+   "latency_ms_p95": 12.897500004328322,
+   "packets": 32514,
+   "samples": 32514,
+   "gaps": 0,
+   "gap_samples": 0,
+   "resent": 0,
+   "crc": 19,
+   "reconnects": 0,
+   "resumed": 0,
+   "status": {
+    "hand": "l",
+    "battery": 42,
+    "queue_high": 1,
+    "dropped": 0,
+    "retries": 0,
+    "reconnects": 0,
+    "skipped": 0,
+    "seq": 32500,
+    "conn_interval_us": 7500,
+    "mtu": 247
+   },
+   "connected_at": 46230.126056,
+   "last_rx": 46564.0089344,
+   "invalid": 19,
+   "wrong_hand": 0,
+   "duplicates": 0,
+   "imu_stale": 0,
+   "reboots": 1,
+   "watchdog": 0,
+   "last_sample": 46564.0089344,
+   "pre_info_samples": 0,
+   "resend_requests_dropped": 0,
+   "calibration": {
+    "ok": true,
+    "result": "success",
+    "reason": null,
+    "seconds": 8.596512099997199,
+    "result_before": "unknown",
+    "gyro_bias_dps_before": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gyro_bias_dps_after": [
+     7.5842,
+     23.5264,
+     -6.0663
+    ]
+   }
+  },
+  {
+   "name": "Gluvn_R",
+   "connected": false,
+   "stale": false,
+   "latency_ms_p50": 5.991300000459887,
+   "latency_ms_p95": 13.992699998198077,
+   "packets": 32611,
+   "samples": 32611,
+   "gaps": 0,
+   "gap_samples": 0,
+   "resent": 0,
+   "crc": 12,
+   "reconnects": 0,
+   "resumed": 0,
+   "status": {
+    "hand": "r",
+    "battery": 36,
+    "queue_high": 1,
+    "dropped": 0,
+    "retries": 0,
+    "reconnects": 0,
+    "skipped": 0,
+    "seq": 32600,
+    "conn_interval_us": 7500,
+    "mtu": 247
+   },
+   "connected_at": 46229.3596432,
+   "last_rx": 46564.078158,
+   "invalid": 12,
+   "wrong_hand": 0,
+   "duplicates": 0,
+   "imu_stale": 0,
+   "reboots": 1,
+   "watchdog": 0,
+   "last_sample": 46564.078158,
+   "pre_info_samples": 0,
+   "resend_requests_dropped": 0,
+   "calibration": {
+    "ok": true,
+    "result": "success",
+    "reason": null,
+    "seconds": 8.489409000001615,
+    "result_before": "unknown",
+    "gyro_bias_dps_before": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "gyro_bias_dps_after": [
+     1.9102,
+     3.524,
+     -0.5703
+    ]
+   }
+  }
+ ]
+}

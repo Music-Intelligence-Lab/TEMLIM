@@ -1,0 +1,418 @@
+{
+ "recording": "20261117-095956-034978_record_Record_1",
+ "order": "BBBAAACCC | CBCACACBABAB | CBCBACABABCA",
+ "counts": {
+  "A": 8.0,
+  "B": 7.0,
+  "C": 10.0
+ },
+ "source": "script (before the take) + rest gate",
+ "clock": "take log time t (s)",
+ "boundaries": "MEASURED in spaced sections: middle of the rests (combined speed below 0.35 rad/s for >= 1.0 s, 0.25 s moving average; independent of the stroke segmenter). ESTIMATED inside continuous sections and between the two occurrences of each merged segment (3).",
+ "sync": {
+  "t0": 3176.19,
+  "onset": 3184.990000000192
+ },
+ "rests_between_segments_s": [
+  2.4,
+  3.38,
+  3.98,
+  2.74,
+  2.2,
+  1.58,
+  1.22,
+  8.56,
+  1.58,
+  1.86,
+  1.4,
+  2.22,
+  1.88,
+  1.28,
+  2.24,
+  2.22,
+  1.7,
+  9.22
+ ],
+ "sections": [
+  {
+   "start_s": 3184.490000000192,
+   "end_s": 3260.1900000018336,
+   "phase": "block",
+   "spaced": true,
+   "occurrences": [
+    {
+     "type": "B",
+     "submovements": 7.0,
+     "start_s": 3184.490000000192,
+     "end_s": 3192.23000000035,
+     "active_start_s": 3184.990000000192,
+     "active_end_s": 3191.030000000324
+    },
+    {
+     "type": "B",
+     "submovements": 7.0,
+     "start_s": 3192.23000000035,
+     "end_s": 3200.520000000531,
+     "active_start_s": 3193.4300000003764,
+     "active_end_s": 3198.8300000004942
+    },
+    {
+     "type": "B",
+     "submovements": 7.0,
+     "group_start_s": 3200.520000000531,
+     "group_end_s": 3218.700000000928,
+     "group_active_start_s": 3202.210000000568,
+     "group_active_end_s": 3216.7100000008845,
+     "boundary": "ESTIMATED: performed without a rest next to the other occurrence of this segment"
+    },
+    {
+     "type": "A",
+     "submovements": 8.0,
+     "group_start_s": 3200.520000000531,
+     "group_end_s": 3218.700000000928,
+     "group_active_start_s": 3202.210000000568,
+     "group_active_end_s": 3216.7100000008845,
+     "boundary": "ESTIMATED: performed without a rest next to the other occurrence of this segment"
+    },
+    {
+     "type": "A",
+     "submovements": 8.0,
+     "start_s": 3218.700000000928,
+     "end_s": 3227.140000001112,
+     "active_start_s": 3220.6900000009714,
+     "active_end_s": 3225.7700000010823
+    },
+    {
+     "type": "A",
+     "submovements": 8.0,
+     "start_s": 3227.140000001112,
+     "end_s": 3234.8900000012814,
+     "active_start_s": 3228.510000001142,
+     "active_end_s": 3233.7900000012573
+    },
+    {
+     "type": "C",
+     "submovements": 10.0,
+     "start_s": 3234.8900000012814,
+     "end_s": 3242.300000001443,
+     "active_start_s": 3235.9900000013054,
+     "active_end_s": 3241.510000001426
+    },
+    {
+     "type": "C",
+     "submovements": 10.0,
+     "start_s": 3242.300000001443,
+     "end_s": 3249.440000001599,
+     "active_start_s": 3243.0900000014603,
+     "active_end_s": 3248.8300000015856
+    },
+    {
+     "type": "C",
+     "submovements": 10.0,
+     "start_s": 3249.440000001599,
+     "end_s": 3260.1900000018336,
+     "active_start_s": 3250.0500000016123,
+     "active_end_s": 3255.91000000174
+    }
+   ]
+  },
+  {
+   "start_s": 3260.1900000018336,
+   "end_s": 3351.5400000038276,
+   "phase": "mixed",
+   "spaced": true,
+   "occurrences": [
+    {
+     "type": "C",
+     "submovements": 10.0,
+     "group_start_s": 3260.1900000018336,
+     "group_end_s": 3276.6800000021935,
+     "group_active_start_s": 3264.470000001927,
+     "group_active_end_s": 3275.8900000021763,
+     "boundary": "ESTIMATED: performed without a rest next to the other occurrence of this segment"
+    },
+    {
+     "type": "B",
+     "submovements": 7.0,
+     "group_start_s": 3260.1900000018336,
+     "group_end_s": 3276.6800000021935,
+     "group_active_start_s": 3264.470000001927,
+     "group_active_end_s": 3275.8900000021763,
+     "boundary": "ESTIMATED: performed without a rest next to the other occurrence of this segment"
+    },
+    {
+     "type": "C",
+     "submovements": 10.0,
+     "start_s": 3276.6800000021935,
+     "end_s": 3283.7800000023485,
+     "active_start_s": 3277.470000002211,
+     "active_end_s": 3282.850000002328
+    },
+    {
+     "type": "A",
+     "submovements": 8.0,
+     "start_s": 3283.7800000023485,
+     "end_s": 3290.950000002505,
+     "active_start_s": 3284.710000002369,
+     "active_end_s": 3290.2500000024897
+    },
+    {
+     "type": "C",
+     "submovements": 10.0,
+     "start_s": 3290.950000002505,
+     "end_s": 3298.420000002668,
+     "active_start_s": 3291.6500000025203,
+     "active_end_s": 3297.310000002644
+    },
+    {
+     "type": "A",
+     "submovements": 8.0,
+     "start_s": 3298.420000002668,
+     "end_s": 3306.110000002836,
+     "active_start_s": 3299.5300000026923,
+     "active_end_s": 3305.1700000028154
+    },
+    {
+     "type": "C",
+     "submovements": 10.0,
+     "group_start_s": 3306.110000002836,
+     "group_end_s": 3319.530000003129,
+     "group_active_start_s": 3307.0500000028565,
+     "group_active_end_s": 3318.890000003115,
+     "boundary": "ESTIMATED: performed without a rest next to the other occurrence of this segment"
+    },
+    {
+     "type": "B",
+     "submovements": 7.0,
+     "group_start_s": 3306.110000002836,
+     "group_end_s": 3319.530000003129,
+     "group_active_start_s": 3307.0500000028565,
+     "group_active_end_s": 3318.890000003115,
+     "boundary": "ESTIMATED: performed without a rest next to the other occurrence of this segment"
+    },
+    {
+     "type": "A",
+     "submovements": 8.0,
+     "start_s": 3319.530000003129,
+     "end_s": 3326.510000003281,
+     "active_start_s": 3320.170000003143,
+     "active_end_s": 3325.390000003257
+    },
+    {
+     "type": "B",
+     "submovements": 7.0,
+     "start_s": 3326.510000003281,
+     "end_s": 3333.9000000034425,
+     "active_start_s": 3327.6300000033057,
+     "active_end_s": 3332.7900000034183
+    },
+    {
+     "type": "A",
+     "submovements": 8.0,
+     "start_s": 3333.9000000034425,
+     "end_s": 3341.020000003598,
+     "active_start_s": 3335.0100000034668,
+     "active_end_s": 3340.1700000035794
+    },
+    {
+     "type": "B",
+     "submovements": 7.0,
+     "start_s": 3341.020000003598,
+     "end_s": 3351.5400000038276,
+     "active_start_s": 3341.8700000036165,
+     "active_end_s": 3346.930000003727
+    }
+   ]
+  },
+  {
+   "start_s": 3356.150000003928,
+   "end_s": 3402.0700000049305,
+   "phase": "mixed",
+   "spaced": false,
+   "occurrences": [
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    }
+   ]
+  }
+ ],
+ "annotation": {
+  "take": "20261117-095956-034978_record_Record_1",
+  "gate_level": 0.35,
+  "min_hold_s": 1.0,
+  "expected_segments": 19,
+  "found_segments": 19,
+  "skipped_first": 1,
+  "skipped_last": 1,
+  "segments": [
+   {
+    "start_s": 3184.990000000192,
+    "end_s": 3191.030000000324,
+    "duration_s": 6.04000000013184
+   },
+   {
+    "start_s": 3193.4300000003764,
+    "end_s": 3198.8300000004942,
+    "duration_s": 5.4000000001178705
+   },
+   {
+    "start_s": 3202.210000000568,
+    "end_s": 3216.7100000008845,
+    "duration_s": 14.500000000316504
+   },
+   {
+    "start_s": 3220.6900000009714,
+    "end_s": 3225.7700000010823,
+    "duration_s": 5.080000000110886
+   },
+   {
+    "start_s": 3228.510000001142,
+    "end_s": 3233.7900000012573,
+    "duration_s": 5.280000000115251
+   },
+   {
+    "start_s": 3235.9900000013054,
+    "end_s": 3241.510000001426,
+    "duration_s": 5.52000000012049
+   },
+   {
+    "start_s": 3243.0900000014603,
+    "end_s": 3248.8300000015856,
+    "duration_s": 5.740000000125292
+   },
+   {
+    "start_s": 3250.0500000016123,
+    "end_s": 3255.91000000174,
+    "duration_s": 5.860000000127911
+   },
+   {
+    "start_s": 3264.470000001927,
+    "end_s": 3275.8900000021763,
+    "duration_s": 11.420000000249274
+   },
+   {
+    "start_s": 3277.470000002211,
+    "end_s": 3282.850000002328,
+    "duration_s": 5.380000000117434
+   },
+   {
+    "start_s": 3284.710000002369,
+    "end_s": 3290.2500000024897,
+    "duration_s": 5.540000000120926
+   },
+   {
+    "start_s": 3291.6500000025203,
+    "end_s": 3297.310000002644,
+    "duration_s": 5.660000000123546
+   },
+   {
+    "start_s": 3299.5300000026923,
+    "end_s": 3305.1700000028154,
+    "duration_s": 5.640000000123109
+   },
+   {
+    "start_s": 3307.0500000028565,
+    "end_s": 3318.890000003115,
+    "duration_s": 11.840000000258442
+   },
+   {
+    "start_s": 3320.170000003143,
+    "end_s": 3325.390000003257,
+    "duration_s": 5.2200000001139415
+   },
+   {
+    "start_s": 3327.6300000033057,
+    "end_s": 3332.7900000034183,
+    "duration_s": 5.160000000112632
+   },
+   {
+    "start_s": 3335.0100000034668,
+    "end_s": 3340.1700000035794,
+    "duration_s": 5.160000000112632
+   },
+   {
+    "start_s": 3341.8700000036165,
+    "end_s": 3346.930000003727,
+    "duration_s": 5.060000000110449
+   },
+   {
+    "start_s": 3356.150000003928,
+    "end_s": 3402.0700000049305,
+    "duration_s": 45.920000001002336
+   }
+  ],
+  "rests_s": [
+   3.52,
+   3.76,
+   2.36,
+   3.34,
+   3.94,
+   2.7,
+   2.16,
+   1.54,
+   1.18,
+   8.52,
+   1.54,
+   1.82,
+   1.36,
+   2.18,
+   1.84,
+   1.24,
+   2.2,
+   2.18,
+   1.66,
+   9.18,
+   4.08
+  ],
+  "merged_segments": [
+   2,
+   8,
+   13
+  ]
+ }
+}

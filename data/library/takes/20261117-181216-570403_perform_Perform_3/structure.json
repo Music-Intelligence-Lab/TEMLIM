@@ -1,0 +1,227 @@
+{
+ "recording": "20261117-181216-570403_perform_Perform_3",
+ "order": "AA | BBCCBABCCBA | CBAAB",
+ "counts": {
+  "A": 8.0,
+  "B": 7.0,
+  "C": 10.0
+ },
+ "source": "script (declared after the take) + rest gate",
+ "clock": "take log time t (s)",
+ "boundaries": "MEASURED in spaced sections: middle of the rests (combined speed below 0.35 rad/s for >= 1.0 s, 0.25 s moving average; independent of the stroke segmenter). ESTIMATED inside continuous sections.",
+ "sync": {
+  "t0": 32713.17,
+  "onset": 32727.249999997744
+ },
+ "rests_between_segments_s": [
+  1.72,
+  5.54
+ ],
+ "sections": [
+  {
+   "start_s": 32727.249999997744,
+   "end_s": 32750.50999999402,
+   "phase": "mixed",
+   "spaced": false,
+   "occurrences": [
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    }
+   ]
+  },
+  {
+   "start_s": 32752.229999993746,
+   "end_s": 32820.39000000189,
+   "phase": "mixed",
+   "spaced": false,
+   "occurrences": [
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    }
+   ]
+  },
+  {
+   "start_s": 32825.93000000302,
+   "end_s": 32856.55000000926,
+   "phase": "mixed",
+   "spaced": false,
+   "occurrences": [
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    }
+   ]
+  }
+ ],
+ "annotation": {
+  "take": "20261117-181216-570403_perform_Perform_3",
+  "gate_level": 0.35,
+  "min_hold_s": 1.0,
+  "expected_segments": 3,
+  "found_segments": 3,
+  "skipped_first": 0,
+  "skipped_last": 0,
+  "segments": [
+   {
+    "start_s": 32727.249999997744,
+    "end_s": 32750.50999999402,
+    "duration_s": 23.259999996276747
+   },
+   {
+    "start_s": 32752.229999993746,
+    "end_s": 32820.39000000189,
+    "duration_s": 68.16000000814529
+   },
+   {
+    "start_s": 32825.93000000302,
+    "end_s": 32856.55000000926,
+    "duration_s": 30.620000006238115
+   }
+  ],
+  "rests_s": [
+   8.56,
+   3.32,
+   2.78,
+   6.9,
+   1.68,
+   4.34,
+   1.12,
+   1.78,
+   3.76,
+   2.12,
+   3.0,
+   1.3,
+   1.38,
+   2.02,
+   3.38,
+   1.08,
+   1.92,
+   1.8
+  ],
+  "dropped_segments": [
+   {
+    "index": 0,
+    "start_s": 32721.749999998625,
+    "end_s": 32723.889999998282,
+    "duration_s": 2.139999999657448
+   },
+   {
+    "index": 10,
+    "start_s": 32823.43000000251,
+    "end_s": 32824.59000000275,
+    "duration_s": 1.160000000236323
+   },
+   {
+    "index": 16,
+    "start_s": 32858.51000000966,
+    "end_s": 32859.79000000992,
+    "duration_s": 1.2800000002607703
+   },
+   {
+    "index": 17,
+    "start_s": 32861.63000001029,
+    "end_s": 32863.550000010684,
+    "duration_s": 1.9200000003911555
+   }
+  ],
+  "joined_segments": [
+   {
+    "first": 1,
+    "last": 3,
+    "start_s": 32727.249999997744,
+    "end_s": 32750.50999999402,
+    "rests_inside_s": [
+     2.82,
+     6.94
+    ]
+   },
+   {
+    "first": 4,
+    "last": 9,
+    "start_s": 32752.229999993746,
+    "end_s": 32820.39000000189,
+    "rests_inside_s": [
+     4.38,
+     1.16,
+     1.82,
+     3.8,
+     2.16
+    ]
+   },
+   {
+    "first": 11,
+    "last": 15,
+    "start_s": 32825.93000000302,
+    "end_s": 32856.55000000926,
+    "rests_inside_s": [
+     1.42,
+     2.06,
+     3.42,
+     1.12
+    ]
+   }
+  ]
+ }
+}

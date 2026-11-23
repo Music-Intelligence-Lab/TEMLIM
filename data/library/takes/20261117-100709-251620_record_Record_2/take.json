@@ -1,0 +1,55 @@
+{
+ "mode": "record",
+ "title": "Record only",
+ "model": null,
+ "source": "gloves",
+ "label": "Record_2",
+ "fresh_encoder": false,
+ "midi": "offline",
+ "freeze": {
+  "id": "5bb5ad51172c",
+  "frozen_id": "5bb5ad51172c",
+  "as_frozen": true
+ },
+ "gyro_calibration": [
+  {
+   "ok": true,
+   "result": "success",
+   "reason": null,
+   "seconds": 8.663321500000166,
+   "result_before": "success",
+   "gyro_bias_dps_before": [
+    -17.086,
+    44.5778,
+    -37.3156
+   ],
+   "gyro_bias_dps_after": [
+    -17.1763,
+    44.1557,
+    -37.0169
+   ]
+  },
+  {
+   "ok": true,
+   "result": "success",
+   "reason": null,
+   "seconds": 8.494237500000054,
+   "result_before": "success",
+   "gyro_bias_dps_before": [
+    -1.6578,
+    3.5078,
+    -1.2076
+   ],
+   "gyro_bias_dps_after": [
+    -1.587,
+    3.5211,
+    -1.3332
+   ]
+  }
+ ],
+ "kept": true,
+ "rating": null,
+ "notes": "",
+ "use_for_training": true,
+ "kept_at": "2026-11-17T10:11:28"
+}

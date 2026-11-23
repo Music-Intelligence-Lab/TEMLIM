@@ -1,0 +1,70 @@
+{
+ "take": "TeachFresh_1",
+ "mode": "teach (fresh space)",
+ "seed": 20261129,
+ "words": {
+  "A": 8.0,
+  "B": 7.0,
+  "C": 10.0
+ },
+ "sections": [
+  {
+   "phase": "bootstrap",
+   "spaced": true,
+   "order": [
+    "A",
+    "B",
+    "C",
+    "A",
+    "B",
+    "C",
+    "A",
+    "B",
+    "C",
+    "A",
+    "C",
+    "A",
+    "B",
+    "C"
+   ]
+  },
+  {
+   "phase": "mixed",
+   "spaced": true,
+   "order": [
+    "C",
+    "B",
+    "A",
+    "B",
+    "C",
+    "A",
+    "C",
+    "B",
+    "A",
+    "C",
+    "A",
+    "B"
+   ]
+  },
+  {
+   "phase": "mixed",
+   "spaced": false,
+   "order": [
+    "C",
+    "B",
+    "A",
+    "C",
+    "B",
+    "C",
+    "B",
+    "A",
+    "C",
+    "A",
+    "B",
+    "A"
+   ]
+  }
+ ],
+ "written": "declared after the take",
+ "correction": "11th bootstrap word (B) declared but not performed; rest gate found 14 bootstrap segments; evidence: rest timeline and stroke counts, not letters"
+}

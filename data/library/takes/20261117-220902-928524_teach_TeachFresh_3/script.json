@@ -1,0 +1,67 @@
+{
+ "take": "TeachFresh_3",
+ "mode": "teach (fresh space)",
+ "seed": 20261131,
+ "words": {
+  "A": 8.0,
+  "B": 7.0,
+  "C": 10.0
+ },
+ "sections": [
+  {
+   "phase": "mixed",
+   "spaced": false,
+   "order": [
+    "A",
+    "A",
+    "A",
+    "A",
+    "B",
+    "B",
+    "B",
+    "B"
+   ]
+  },
+  {
+   "phase": "mixed",
+   "spaced": false,
+   "order": [
+    "C",
+    "C",
+    "C",
+    "C",
+    "C",
+    "A",
+    "A",
+    "A",
+    "B",
+    "A"
+   ]
+  },
+  {
+   "phase": "mixed",
+   "spaced": false,
+   "order": [
+    "A",
+    "B",
+    "C",
+    "C",
+    "B",
+    "A",
+    "C"
+   ]
+  },
+  {
+   "phase": "mixed",
+   "spaced": false,
+   "order": [
+    "A",
+    "C",
+    "A",
+    "B",
+    "C"
+   ]
+  }
+ ],
+ "written": "declared after the take"
+}

@@ -7,5 +7,7 @@ dist/
 
 # recordings, takes, models and every derived output stay local
 data/recordings/
-data/library/
+data/library/inbox/
+data/library/trash/
+data/library/ble_cache.json
 results/

@@ -1,0 +1,55 @@
+{
+ "mode": "adapt",
+ "title": "Perform + keep learning",
+ "model": "data/library/models/trained.npz",
+ "source": "gloves",
+ "label": "PerformLearn_1",
+ "fresh_encoder": false,
+ "midi": "winmm",
+ "freeze": {
+  "id": "a8e0aadb4e83",
+  "frozen_id": "a8e0aadb4e83",
+  "as_frozen": true
+ },
+ "gyro_calibration": [
+  {
+   "ok": true,
+   "result": "success",
+   "reason": null,
+   "seconds": 8.576200899995456,
+   "result_before": "unknown",
+   "gyro_bias_dps_before": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "gyro_bias_dps_after": [
+    -25.7203,
+    76.0427,
+    -29.2947
+   ]
+  },
+  {
+   "ok": true,
+   "result": "success",
+   "reason": null,
+   "seconds": 8.567433800002618,
+   "result_before": "unknown",
+   "gyro_bias_dps_before": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "gyro_bias_dps_after": [
+    -1.8047,
+    1.1466,
+    -0.8394
+   ]
+  }
+ ],
+ "kept": true,
+ "rating": null,
+ "notes": "",
+ "use_for_training": true,
+ "kept_at": "2026-11-17T20:37:17"
+}

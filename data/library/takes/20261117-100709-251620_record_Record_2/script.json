@@ -1,0 +1,67 @@
+{
+ "take": "Record_2",
+ "mode": "record",
+ "seed": 20261118,
+ "words": {
+  "A": 8.0,
+  "B": 7.0,
+  "C": 10.0
+ },
+ "sections": [
+  {
+   "phase": "block",
+   "spaced": true,
+   "order": [
+    "B",
+    "B",
+    "B",
+    "B",
+    "C",
+    "C",
+    "C",
+    "C",
+    "A",
+    "A",
+    "A"
+   ]
+  },
+  {
+   "phase": "mixed",
+   "spaced": true,
+   "order": [
+    "A",
+    "C",
+    "A",
+    "C",
+    "B",
+    "C",
+    "B",
+    "A",
+    "B",
+    "A",
+    "B",
+    "C"
+   ]
+  },
+  {
+   "phase": "mixed",
+   "spaced": false,
+   "order": [
+    "A",
+    "C",
+    "B",
+    "A",
+    "C",
+    "A",
+    "B",
+    "A",
+    "B",
+    "C",
+    "B",
+    "C"
+   ]
+  }
+ ],
+ "written": "declared after the take",
+ "declared_note": "performer: block section was B x4, C x4, A x3 (planned B x3, C x3, A x3); other sections as planned"
+}

@@ -1,0 +1,64 @@
+{
+ "take": "Record_1",
+ "mode": "record",
+ "seed": 20261117,
+ "words": {
+  "A": 8.0,
+  "B": 7.0,
+  "C": 10.0
+ },
+ "sections": [
+  {
+   "phase": "block",
+   "spaced": true,
+   "order": [
+    "B",
+    "B",
+    "B",
+    "A",
+    "A",
+    "A",
+    "C",
+    "C",
+    "C"
+   ]
+  },
+  {
+   "phase": "mixed",
+   "spaced": true,
+   "order": [
+    "C",
+    "B",
+    "C",
+    "A",
+    "C",
+    "A",
+    "C",
+    "B",
+    "A",
+    "B",
+    "A",
+    "B"
+   ]
+  },
+  {
+   "phase": "mixed",
+   "spaced": false,
+   "order": [
+    "C",
+    "B",
+    "C",
+    "B",
+    "A",
+    "C",
+    "A",
+    "B",
+    "A",
+    "B",
+    "C",
+    "A"
+   ]
+  }
+ ],
+ "written": "before the take"
+}

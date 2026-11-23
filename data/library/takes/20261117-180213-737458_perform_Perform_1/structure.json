@@ -1,0 +1,428 @@
+{
+ "recording": "20261117-180213-737458_perform_Perform_1",
+ "order": "CCCAAABBB | ABACACBCBACB | BCABACABCABC",
+ "counts": {
+  "A": 8.0,
+  "B": 7.0,
+  "C": 10.0
+ },
+ "source": "script (before the take) + rest gate",
+ "clock": "take log time t (s)",
+ "boundaries": "MEASURED in spaced sections: middle of the rests (combined speed below 0.35 rad/s for >= 1.0 s, 0.25 s moving average; independent of the stroke segmenter). ESTIMATED inside continuous sections.",
+ "sync": {
+  "t0": 32110.859999999968,
+  "onset": 32120.599999999715
+ },
+ "rests_between_segments_s": [
+  2.04,
+  3.2,
+  4.22,
+  4.12,
+  4.62,
+  3.74,
+  3.96,
+  3.72,
+  8.96,
+  4.0,
+  4.5,
+  5.1,
+  5.48,
+  3.5,
+  4.44,
+  4.98,
+  3.9,
+  3.2,
+  3.2,
+  4.24,
+  8.56
+ ],
+ "sections": [
+  {
+   "start_s": 32120.099999999715,
+   "end_s": 32205.93999998991,
+   "phase": "block",
+   "spaced": true,
+   "occurrences": [
+    {
+     "type": "C",
+     "submovements": 10.0,
+     "start_s": 32120.099999999715,
+     "end_s": 32128.459999999963,
+     "active_start_s": 32120.599999999715,
+     "active_end_s": 32127.439999999988
+    },
+    {
+     "type": "C",
+     "submovements": 10.0,
+     "start_s": 32128.459999999963,
+     "end_s": 32136.999999999956,
+     "active_start_s": 32129.47999999994,
+     "active_end_s": 32135.399999999925
+    },
+    {
+     "type": "C",
+     "submovements": 10.0,
+     "start_s": 32136.999999999956,
+     "end_s": 32146.509999999424,
+     "active_start_s": 32138.59999999999,
+     "active_end_s": 32144.39999999976
+    },
+    {
+     "type": "A",
+     "submovements": 8.0,
+     "start_s": 32146.509999999424,
+     "end_s": 32156.139999997882,
+     "active_start_s": 32148.619999999086,
+     "active_end_s": 32154.079999998212
+    },
+    {
+     "type": "A",
+     "submovements": 8.0,
+     "start_s": 32156.139999997882,
+     "end_s": 32165.869999996325,
+     "active_start_s": 32158.199999997552,
+     "active_end_s": 32163.559999996694
+    },
+    {
+     "type": "A",
+     "submovements": 8.0,
+     "start_s": 32165.869999996325,
+     "end_s": 32175.409999994798,
+     "active_start_s": 32168.179999995955,
+     "active_end_s": 32173.539999995097
+    },
+    {
+     "type": "B",
+     "submovements": 7.0,
+     "start_s": 32175.409999994798,
+     "end_s": 32184.89999999328,
+     "active_start_s": 32177.2799999945,
+     "active_end_s": 32182.919999993595
+    },
+    {
+     "type": "B",
+     "submovements": 7.0,
+     "start_s": 32184.89999999328,
+     "end_s": 32194.279999991777,
+     "active_start_s": 32186.87999999296,
+     "active_end_s": 32192.419999992075
+    },
+    {
+     "type": "B",
+     "submovements": 7.0,
+     "start_s": 32194.279999991777,
+     "end_s": 32205.93999998991,
+     "active_start_s": 32196.13999999148,
+     "active_end_s": 32201.459999990628
+    }
+   ]
+  },
+  {
+   "start_s": 32205.93999998991,
+   "end_s": 32327.01999997053,
+   "phase": "mixed",
+   "spaced": true,
+   "occurrences": [
+    {
+     "type": "A",
+     "submovements": 8.0,
+     "start_s": 32205.93999998991,
+     "end_s": 32217.539999988054,
+     "active_start_s": 32210.419999989193,
+     "active_end_s": 32215.539999988374
+    },
+    {
+     "type": "B",
+     "submovements": 7.0,
+     "start_s": 32217.539999988054,
+     "end_s": 32226.829999986567,
+     "active_start_s": 32219.539999987734,
+     "active_end_s": 32224.579999986927
+    },
+    {
+     "type": "A",
+     "submovements": 8.0,
+     "start_s": 32226.829999986567,
+     "end_s": 32236.74999998498,
+     "active_start_s": 32229.079999986207,
+     "active_end_s": 32234.199999985387
+    },
+    {
+     "type": "C",
+     "submovements": 10.0,
+     "start_s": 32236.74999998498,
+     "end_s": 32248.219999983143,
+     "active_start_s": 32239.29999998457,
+     "active_end_s": 32245.47999998358
+    },
+    {
+     "type": "A",
+     "submovements": 8.0,
+     "start_s": 32248.219999983143,
+     "end_s": 32258.129999981556,
+     "active_start_s": 32250.959999982704,
+     "active_end_s": 32256.379999981837
+    },
+    {
+     "type": "C",
+     "submovements": 10.0,
+     "start_s": 32258.129999981556,
+     "end_s": 32268.199999979945,
+     "active_start_s": 32259.879999981276,
+     "active_end_s": 32265.9799999803
+    },
+    {
+     "type": "B",
+     "submovements": 7.0,
+     "start_s": 32268.199999979945,
+     "end_s": 32278.249999978336,
+     "active_start_s": 32270.41999997959,
+     "active_end_s": 32275.759999978734
+    },
+    {
+     "type": "C",
+     "submovements": 10.0,
+     "start_s": 32278.249999978336,
+     "end_s": 32289.14999997659,
+     "active_start_s": 32280.739999977937,
+     "active_end_s": 32287.199999976903
+    },
+    {
+     "type": "B",
+     "submovements": 7.0,
+     "start_s": 32289.14999997659,
+     "end_s": 32297.77999997521,
+     "active_start_s": 32291.09999997628,
+     "active_end_s": 32296.179999975466
+    },
+    {
+     "type": "A",
+     "submovements": 8.0,
+     "start_s": 32297.77999997521,
+     "end_s": 32305.879999973913,
+     "active_start_s": 32299.379999974954,
+     "active_end_s": 32304.27999997417
+    },
+    {
+     "type": "C",
+     "submovements": 10.0,
+     "start_s": 32305.879999973913,
+     "end_s": 32315.599999972357,
+     "active_start_s": 32307.479999973657,
+     "active_end_s": 32313.479999972697
+    },
+    {
+     "type": "B",
+     "submovements": 7.0,
+     "start_s": 32315.599999972357,
+     "end_s": 32327.01999997053,
+     "active_start_s": 32317.719999972018,
+     "active_end_s": 32322.739999971214
+    }
+   ]
+  },
+  {
+   "start_s": 32331.299999969844,
+   "end_s": 32381.67999996178,
+   "phase": "mixed",
+   "spaced": false,
+   "occurrences": [
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "C",
+     "submovements": 10.0
+    }
+   ]
+  }
+ ],
+ "annotation": {
+  "take": "20261117-180213-737458_perform_Perform_1",
+  "gate_level": 0.35,
+  "min_hold_s": 1.0,
+  "expected_segments": 22,
+  "found_segments": 22,
+  "skipped_first": 1,
+  "skipped_last": 1,
+  "segments": [
+   {
+    "start_s": 32120.599999999715,
+    "end_s": 32127.439999999988,
+    "duration_s": 6.840000000272994
+   },
+   {
+    "start_s": 32129.47999999994,
+    "end_s": 32135.399999999925,
+    "duration_s": 5.919999999983702
+   },
+   {
+    "start_s": 32138.59999999999,
+    "end_s": 32144.39999999976,
+    "duration_s": 5.79999999977008
+   },
+   {
+    "start_s": 32148.619999999086,
+    "end_s": 32154.079999998212,
+    "duration_s": 5.459999999126012
+   },
+   {
+    "start_s": 32158.199999997552,
+    "end_s": 32163.559999996694,
+    "duration_s": 5.359999999142019
+   },
+   {
+    "start_s": 32168.179999995955,
+    "end_s": 32173.539999995097,
+    "duration_s": 5.359999999142019
+   },
+   {
+    "start_s": 32177.2799999945,
+    "end_s": 32182.919999993595,
+    "duration_s": 5.639999999097199
+   },
+   {
+    "start_s": 32186.87999999296,
+    "end_s": 32192.419999992075,
+    "duration_s": 5.539999999113206
+   },
+   {
+    "start_s": 32196.13999999148,
+    "end_s": 32201.459999990628,
+    "duration_s": 5.319999999148422
+   },
+   {
+    "start_s": 32210.419999989193,
+    "end_s": 32215.539999988374,
+    "duration_s": 5.119999999180436
+   },
+   {
+    "start_s": 32219.539999987734,
+    "end_s": 32224.579999986927,
+    "duration_s": 5.039999999193242
+   },
+   {
+    "start_s": 32229.079999986207,
+    "end_s": 32234.199999985387,
+    "duration_s": 5.119999999180436
+   },
+   {
+    "start_s": 32239.29999998457,
+    "end_s": 32245.47999998358,
+    "duration_s": 6.179999999010761
+   },
+   {
+    "start_s": 32250.959999982704,
+    "end_s": 32256.379999981837,
+    "duration_s": 5.419999999132415
+   },
+   {
+    "start_s": 32259.879999981276,
+    "end_s": 32265.9799999803,
+    "duration_s": 6.0999999990235665
+   },
+   {
+    "start_s": 32270.41999997959,
+    "end_s": 32275.759999978734,
+    "duration_s": 5.3399999991452205
+   },
+   {
+    "start_s": 32280.739999977937,
+    "end_s": 32287.199999976903,
+    "duration_s": 6.459999998965941
+   },
+   {
+    "start_s": 32291.09999997628,
+    "end_s": 32296.179999975466,
+    "duration_s": 5.079999999186839
+   },
+   {
+    "start_s": 32299.379999974954,
+    "end_s": 32304.27999997417,
+    "duration_s": 4.899999999215652
+   },
+   {
+    "start_s": 32307.479999973657,
+    "end_s": 32313.479999972697,
+    "duration_s": 5.999999999039574
+   },
+   {
+    "start_s": 32317.719999972018,
+    "end_s": 32322.739999971214,
+    "duration_s": 5.019999999196443
+   },
+   {
+    "start_s": 32331.299999969844,
+    "end_s": 32381.67999996178,
+    "duration_s": 50.37999999193562
+   }
+  ],
+  "rests_s": [
+   1.02,
+   6.48,
+   2.0,
+   3.16,
+   4.18,
+   4.08,
+   4.58,
+   3.7,
+   3.92,
+   3.68,
+   8.92,
+   3.96,
+   4.46,
+   5.06,
+   5.44,
+   3.46,
+   4.4,
+   4.94,
+   3.86,
+   3.16,
+   3.16,
+   4.2,
+   8.52,
+   5.9
+  ]
+ }
+}

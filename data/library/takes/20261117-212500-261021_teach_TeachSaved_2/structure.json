@@ -1,0 +1,195 @@
+{
+ "recording": "20261117-212500-261021_teach_TeachSaved_2",
+ "order": "CBACBA | BCABACA | CACBAB | ABCBAC",
+ "counts": {
+  "A": 8.0,
+  "B": 7.0,
+  "C": 10.0
+ },
+ "source": "script (declared after the take) + rest gate",
+ "clock": "take log time t (s)",
+ "boundaries": "MEASURED in spaced sections: middle of the rests (combined speed below 0.35 rad/s for >= 1.5 s, 0.25 s moving average; independent of the stroke segmenter). ESTIMATED inside continuous sections.",
+ "sync": {
+  "t0": 44276.780000000006,
+  "onset": 44287.580000002206
+ },
+ "rests_between_segments_s": [
+  7.32,
+  15.0,
+  10.9
+ ],
+ "sections": [
+  {
+   "start_s": 44287.580000002206,
+   "end_s": 44314.220000007634,
+   "phase": "mixed",
+   "spaced": false,
+   "occurrences": [
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    }
+   ]
+  },
+  {
+   "start_s": 44321.540000009125,
+   "end_s": 44357.66000001648,
+   "phase": "mixed",
+   "spaced": false,
+   "occurrences": [
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    }
+   ]
+  },
+  {
+   "start_s": 44372.66000001954,
+   "end_s": 44401.00000002531,
+   "phase": "mixed",
+   "spaced": false,
+   "occurrences": [
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    }
+   ]
+  },
+  {
+   "start_s": 44411.900000027534,
+   "end_s": 44446.92000003467,
+   "phase": "mixed",
+   "spaced": false,
+   "occurrences": [
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "C",
+     "submovements": 10.0
+    }
+   ]
+  }
+ ],
+ "annotation": {
+  "take": "20261117-212500-261021_teach_TeachSaved_2",
+  "gate_level": 0.35,
+  "min_hold_s": 1.5,
+  "expected_segments": 4,
+  "found_segments": 4,
+  "skipped_first": 1,
+  "skipped_last": 1,
+  "segments": [
+   {
+    "start_s": 44287.580000002206,
+    "end_s": 44314.220000007634,
+    "duration_s": 26.640000005427282
+   },
+   {
+    "start_s": 44321.540000009125,
+    "end_s": 44357.66000001648,
+    "duration_s": 36.12000000735861
+   },
+   {
+    "start_s": 44372.66000001954,
+    "end_s": 44401.00000002531,
+    "duration_s": 28.340000005773618
+   },
+   {
+    "start_s": 44411.900000027534,
+    "end_s": 44446.92000003467,
+    "duration_s": 35.02000000713451
+   }
+  ],
+  "rests_s": [
+   4.94,
+   4.24,
+   7.28,
+   14.96,
+   10.86,
+   7.06,
+   0.12
+  ]
+ }
+}

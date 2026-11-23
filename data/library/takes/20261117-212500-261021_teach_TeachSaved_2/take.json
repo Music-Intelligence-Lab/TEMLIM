@@ -1,0 +1,55 @@
+{
+ "mode": "teach",
+ "title": "Teach live",
+ "model": "data/library/models/trained.npz",
+ "source": "gloves",
+ "label": "TeachSaved_2",
+ "fresh_encoder": false,
+ "midi": "winmm",
+ "freeze": {
+  "id": "a8e0aadb4e83",
+  "frozen_id": "a8e0aadb4e83",
+  "as_frozen": true
+ },
+ "gyro_calibration": [
+  {
+   "ok": true,
+   "result": "success",
+   "reason": null,
+   "seconds": 8.629494900000282,
+   "result_before": "success",
+   "gyro_bias_dps_before": [
+    21.1736,
+    97.7747,
+    -40.9528
+   ],
+   "gyro_bias_dps_after": [
+    21.8581,
+    97.9354,
+    -40.4934
+   ]
+  },
+  {
+   "ok": true,
+   "result": "success",
+   "reason": null,
+   "seconds": 8.571346099997754,
+   "result_before": "success",
+   "gyro_bias_dps_before": [
+    -1.0479,
+    0.3621,
+    0.6479
+   ],
+   "gyro_bias_dps_after": [
+    -0.8367,
+    0.9103,
+    0.4867
+   ]
+  }
+ ],
+ "kept": true,
+ "rating": null,
+ "notes": "",
+ "use_for_training": true,
+ "kept_at": "2026-11-17T21:28:11"
+}

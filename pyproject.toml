@@ -1,10 +1,11 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "motion-tokens"
 version = "1.0.0"
+license = "MIT"
 description = "Online discovery of motion tokens from wearable sensors and a harmonic response policy for live performance"
 readme = "README.md"
 requires-python = ">=3.10"

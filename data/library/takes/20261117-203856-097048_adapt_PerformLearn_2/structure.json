@@ -1,0 +1,427 @@
+{
+ "recording": "20261117-203856-097048_adapt_PerformLearn_2",
+ "order": "AAACCCBBB | BABCACBCABAC | CBCACBABACAB",
+ "counts": {
+  "A": 8.0,
+  "B": 7.0,
+  "C": 10.0
+ },
+ "source": "script (before the take) + rest gate",
+ "clock": "take log time t (s)",
+ "boundaries": "MEASURED in spaced sections: middle of the rests (combined speed below 0.35 rad/s for >= 1.0 s, 0.25 s moving average; independent of the stroke segmenter). ESTIMATED inside continuous sections.",
+ "sync": {
+  "t0": 41513.270000000004,
+  "onset": 41518.19000000101
+ },
+ "rests_between_segments_s": [
+  2.24,
+  1.5,
+  1.96,
+  1.2,
+  1.52,
+  1.36,
+  1.84,
+  2.2,
+  7.56,
+  2.46,
+  1.96,
+  2.46,
+  1.96,
+  2.34,
+  2.26,
+  2.54,
+  1.8,
+  2.34,
+  2.56,
+  2.02,
+  6.48
+ ],
+ "sections": [
+  {
+   "start_s": 41517.69000000101,
+   "end_s": 41583.270000014265,
+   "phase": "block",
+   "spaced": true,
+   "occurrences": [
+    {
+     "type": "A",
+     "submovements": 8.0,
+     "start_s": 41517.69000000101,
+     "end_s": 41521.230000001626,
+     "active_start_s": 41518.19000000101,
+     "active_end_s": 41520.1100000014
+    },
+    {
+     "type": "A",
+     "submovements": 8.0,
+     "start_s": 41521.230000001626,
+     "end_s": 41529.4400000033,
+     "active_start_s": 41522.350000001854,
+     "active_end_s": 41528.690000003146
+    },
+    {
+     "type": "A",
+     "submovements": 8.0,
+     "start_s": 41529.4400000033,
+     "end_s": 41536.790000004796,
+     "active_start_s": 41530.19000000345,
+     "active_end_s": 41535.810000004596
+    },
+    {
+     "type": "C",
+     "submovements": 10.0,
+     "start_s": 41536.790000004796,
+     "end_s": 41543.55000000617,
+     "active_start_s": 41537.770000004995,
+     "active_end_s": 41542.95000000605
+    },
+    {
+     "type": "C",
+     "submovements": 10.0,
+     "start_s": 41543.55000000617,
+     "end_s": 41550.730000007636,
+     "active_start_s": 41544.150000006295,
+     "active_end_s": 41549.97000000748
+    },
+    {
+     "type": "C",
+     "submovements": 10.0,
+     "start_s": 41550.730000007636,
+     "end_s": 41557.890000009094,
+     "active_start_s": 41551.49000000779,
+     "active_end_s": 41557.210000008956
+    },
+    {
+     "type": "B",
+     "submovements": 7.0,
+     "start_s": 41557.890000009094,
+     "end_s": 41565.450000010635,
+     "active_start_s": 41558.57000000923,
+     "active_end_s": 41564.53000001045
+    },
+    {
+     "type": "B",
+     "submovements": 7.0,
+     "start_s": 41565.450000010635,
+     "end_s": 41572.570000012085,
+     "active_start_s": 41566.37000001082,
+     "active_end_s": 41571.47000001186
+    },
+    {
+     "type": "B",
+     "submovements": 7.0,
+     "start_s": 41572.570000012085,
+     "end_s": 41583.270000014265,
+     "active_start_s": 41573.67000001231,
+     "active_end_s": 41579.490000013495
+    }
+   ]
+  },
+  {
+   "start_s": 41583.270000014265,
+   "end_s": 41682.31000003444,
+   "phase": "mixed",
+   "spaced": true,
+   "occurrences": [
+    {
+     "type": "B",
+     "submovements": 7.0,
+     "start_s": 41583.270000014265,
+     "end_s": 41594.42000001654,
+     "active_start_s": 41587.050000015035,
+     "active_end_s": 41593.190000016286
+    },
+    {
+     "type": "A",
+     "submovements": 8.0,
+     "start_s": 41594.42000001654,
+     "end_s": 41602.13000001811,
+     "active_start_s": 41595.65000001679,
+     "active_end_s": 41601.15000001791
+    },
+    {
+     "type": "B",
+     "submovements": 7.0,
+     "start_s": 41602.13000001811,
+     "end_s": 41609.76000001966,
+     "active_start_s": 41603.11000001831,
+     "active_end_s": 41608.53000001941
+    },
+    {
+     "type": "C",
+     "submovements": 10.0,
+     "start_s": 41609.76000001966,
+     "end_s": 41617.99000002134,
+     "active_start_s": 41610.99000001991,
+     "active_end_s": 41617.01000002114
+    },
+    {
+     "type": "A",
+     "submovements": 8.0,
+     "start_s": 41617.99000002134,
+     "end_s": 41625.780000022925,
+     "active_start_s": 41618.97000002154,
+     "active_end_s": 41624.61000002269
+    },
+    {
+     "type": "C",
+     "submovements": 10.0,
+     "start_s": 41625.780000022925,
+     "end_s": 41633.920000024584,
+     "active_start_s": 41626.950000023164,
+     "active_end_s": 41632.79000002435
+    },
+    {
+     "type": "B",
+     "submovements": 7.0,
+     "start_s": 41633.920000024584,
+     "end_s": 41641.92000002621,
+     "active_start_s": 41635.050000024814,
+     "active_end_s": 41640.650000025955
+    },
+    {
+     "type": "C",
+     "submovements": 10.0,
+     "start_s": 41641.92000002621,
+     "end_s": 41650.030000027866,
+     "active_start_s": 41643.19000002647,
+     "active_end_s": 41649.13000002768
+    },
+    {
+     "type": "A",
+     "submovements": 8.0,
+     "start_s": 41650.030000027866,
+     "end_s": 41657.680000029424,
+     "active_start_s": 41650.93000002805,
+     "active_end_s": 41656.510000029186
+    },
+    {
+     "type": "B",
+     "submovements": 7.0,
+     "start_s": 41657.680000029424,
+     "end_s": 41665.190000030954,
+     "active_start_s": 41658.85000002966,
+     "active_end_s": 41663.91000003069
+    },
+    {
+     "type": "A",
+     "submovements": 8.0,
+     "start_s": 41665.190000030954,
+     "end_s": 41671.76000003229,
+     "active_start_s": 41666.470000031215,
+     "active_end_s": 41670.75000003209
+    },
+    {
+     "type": "C",
+     "submovements": 10.0,
+     "start_s": 41671.76000003229,
+     "end_s": 41682.31000003444,
+     "active_start_s": 41672.7700000325,
+     "active_end_s": 41679.07000003378
+    }
+   ]
+  },
+  {
+   "start_s": 41685.5500000351,
+   "end_s": 41733.63000000248,
+   "phase": "mixed",
+   "spaced": false,
+   "occurrences": [
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "C",
+     "submovements": 10.0
+    },
+    {
+     "type": "A",
+     "submovements": 8.0
+    },
+    {
+     "type": "B",
+     "submovements": 7.0
+    }
+   ]
+  }
+ ],
+ "annotation": {
+  "take": "20261117-203856-097048_adapt_PerformLearn_2",
+  "gate_level": 0.35,
+  "min_hold_s": 1.0,
+  "expected_segments": 22,
+  "found_segments": 22,
+  "skipped_first": 0,
+  "skipped_last": 1,
+  "segments": [
+   {
+    "start_s": 41518.19000000101,
+    "end_s": 41520.1100000014,
+    "duration_s": 1.9200000003911555
+   },
+   {
+    "start_s": 41522.350000001854,
+    "end_s": 41528.690000003146,
+    "duration_s": 6.340000001291628
+   },
+   {
+    "start_s": 41530.19000000345,
+    "end_s": 41535.810000004596,
+    "duration_s": 5.620000001144945
+   },
+   {
+    "start_s": 41537.770000004995,
+    "end_s": 41542.95000000605,
+    "duration_s": 5.180000001055305
+   },
+   {
+    "start_s": 41544.150000006295,
+    "end_s": 41549.97000000748,
+    "duration_s": 5.82000000118569
+   },
+   {
+    "start_s": 41551.49000000779,
+    "end_s": 41557.210000008956,
+    "duration_s": 5.720000001165317
+   },
+   {
+    "start_s": 41558.57000000923,
+    "end_s": 41564.53000001045,
+    "duration_s": 5.960000001214212
+   },
+   {
+    "start_s": 41566.37000001082,
+    "end_s": 41571.47000001186,
+    "duration_s": 5.100000001039007
+   },
+   {
+    "start_s": 41573.67000001231,
+    "end_s": 41579.490000013495,
+    "duration_s": 5.82000000118569
+   },
+   {
+    "start_s": 41587.050000015035,
+    "end_s": 41593.190000016286,
+    "duration_s": 6.140000001250883
+   },
+   {
+    "start_s": 41595.65000001679,
+    "end_s": 41601.15000001791,
+    "duration_s": 5.5000000011204975
+   },
+   {
+    "start_s": 41603.11000001831,
+    "end_s": 41608.53000001941,
+    "duration_s": 5.420000001104199
+   },
+   {
+    "start_s": 41610.99000001991,
+    "end_s": 41617.01000002114,
+    "duration_s": 6.020000001226435
+   },
+   {
+    "start_s": 41618.97000002154,
+    "end_s": 41624.61000002269,
+    "duration_s": 5.640000001149019
+   },
+   {
+    "start_s": 41626.950000023164,
+    "end_s": 41632.79000002435,
+    "duration_s": 5.840000001189765
+   },
+   {
+    "start_s": 41635.050000024814,
+    "end_s": 41640.650000025955,
+    "duration_s": 5.60000000114087
+   },
+   {
+    "start_s": 41643.19000002647,
+    "end_s": 41649.13000002768,
+    "duration_s": 5.940000001210137
+   },
+   {
+    "start_s": 41650.93000002805,
+    "end_s": 41656.510000029186,
+    "duration_s": 5.580000001136796
+   },
+   {
+    "start_s": 41658.85000002966,
+    "end_s": 41663.91000003069,
+    "duration_s": 5.060000001030858
+   },
+   {
+    "start_s": 41666.470000031215,
+    "end_s": 41670.75000003209,
+    "duration_s": 4.280000000871951
+   },
+   {
+    "start_s": 41672.7700000325,
+    "end_s": 41679.07000003378,
+    "duration_s": 6.300000001283479
+   },
+   {
+    "start_s": 41685.5500000351,
+    "end_s": 41733.63000000248,
+    "duration_s": 48.07999996737635
+   }
+  ],
+  "rests_s": [
+   4.9,
+   2.2,
+   1.46,
+   1.92,
+   1.16,
+   1.48,
+   1.32,
+   1.8,
+   2.16,
+   7.52,
+   2.42,
+   1.92,
+   2.42,
+   1.92,
+   2.3,
+   2.22,
+   2.5,
+   1.76,
+   2.3,
+   2.52,
+   1.98,
+   6.44,
+   3.78
+  ]
+ }
+}
