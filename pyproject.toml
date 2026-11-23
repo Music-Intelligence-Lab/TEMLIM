@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "motion-tokens"
+version = "1.0.0"
+description = "Online discovery of motion tokens from wearable sensors and a harmonic response policy for live performance"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=2.3",
+    "scipy>=1.17",
+    "scikit-learn>=1.7",
+    "pandas>=2.3",
+]
+
+[project.optional-dependencies]
+ui = ["PyQt6>=6.12", "pyqtgraph>=0.14"]
+live = ["bleak>=2.1"]
+figures = ["matplotlib>=3.10"]
+all = ["PyQt6>=6.12", "pyqtgraph>=0.14", "bleak>=2.1", "matplotlib>=3.10"]
+
+[project.scripts]
+motion-tokens = "motion_tokens.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["motion_tokens*"]

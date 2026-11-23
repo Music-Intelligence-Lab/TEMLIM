@@ -1,0 +1,145 @@
+{
+ "config": {
+  "bootstrap_strokes": 96,
+  "engine": {
+   "calib_s": 2.0,
+   "n_points": 8
+  },
+  "frontend": {
+   "cutoffs_hz": {
+    "acc": 12.0,
+    "flex": 8.0,
+    "fsr": 8.0,
+    "gyro": 12.0
+   },
+   "grid": {
+    "fs": 100.0,
+    "gravity_hz": 0.8,
+    "max_gap_s": 0.1
+   },
+   "scale_floors": {
+    "acc": 0.5,
+    "flex": 0.05,
+    "fsr": 0.05,
+    "gyro": 0.2
+   },
+   "streaming": {
+    "fs": 100.0,
+    "max_gap_s": 0.1,
+    "stale_s": 0.25
+   }
+  },
+  "hit": {
+   "drop": 0.45,
+   "min_peak": 3.0,
+   "refractory_s": 0.2,
+   "window_s": 0.15
+  },
+  "l1": {
+   "energy": 0.95,
+   "fs": 100.0,
+   "n_points": 8,
+   "segmenter": "causal-onset-timeout",
+   "sigma_w": "gmm-cv",
+   "stroke": {
+    "fc": 4.0,
+    "hold_s": 0.03,
+    "k_flex": 4.0,
+    "max_dur": 2.5,
+    "min_dur": 0.12,
+    "min_peak": 0.8,
+    "prominence": 0.6,
+    "rest_level": 0.35,
+    "stop_fraction": 0.25
+   },
+   "vocab": {
+    "alpha": 1.0,
+    "cov": "full",
+    "kappa0": 0.05,
+    "max_letters": 36,
+    "min_members": 2,
+    "prior_strength": 4.0,
+    "probation_strokes": 40,
+    "temperature": 1.0,
+    "update": true,
+    "update_min_conf": 0.0
+   }
+  },
+  "music": {
+   "acc_hi": 8.0,
+   "acc_lo": 0.3,
+   "accent": true,
+   "accent_ch": 3,
+   "accent_note": 76,
+   "allow_dim": false,
+   "bass_ch": 2,
+   "beta": 4.0,
+   "cadence_s": 1.2,
+   "cc_brightness": 74,
+   "cc_expression": 11,
+   "cc_instrument": 16,
+   "cc_min_step": 2,
+   "cc_tau_s": 0.12,
+   "closure_cuts": [
+    0.33,
+    0.66
+   ],
+   "conf_min": 0.5,
+   "e_min": 8.0,
+   "home_mode": "major",
+   "home_s": 12.0,
+   "home_tonic": 0,
+   "inv_hysteresis": 0.05,
+   "inv_hysteresis_rel": 0.25,
+   "nrt_cycle": "RL",
+   "omega_hi": 8.0,
+   "omega_lo": 1.0,
+   "pad_ch": 1,
+   "passing_tone": true,
+   "release_s": 6.0,
+   "rho_max": 0.5,
+   "section_s": 4.0,
+   "soprano": true,
+   "spread": 0.15,
+   "tilt_hi": 90.0,
+   "tilt_lo": 0.0,
+   "top_lo": 67,
+   "usage_penalty": 0.35,
+   "vel_hi": 112,
+   "vel_lo": 48
+  },
+  "root_motion": {
+   "0": 0.2,
+   "1": 0.4,
+   "10": 0.4,
+   "11": 0.4,
+   "2": 0.7,
+   "3": 0.45,
+   "4": 0.45,
+   "5": 1.0,
+   "6": 0.25,
+   "7": 0.6,
+   "8": 0.75,
+   "9": 0.75
+  }
+ },
+ "files": {
+  "motion_tokens/live/engine.py": "ecdb1c8200f173fbc2dcfe4c4c069da5248f109462fbc98a1a1135b4a500370f",
+  "motion_tokens/live/protocol.py": "f0b58fe52b6c2c03d11724557d0bf64c25e70d2b5f483d3ce5d384a97b26d279",
+  "motion_tokens/model/letters.py": "5565c5bafcbe1471c794a2679160584af1020d6bbc7bd367e20f049956efaeaa",
+  "motion_tokens/model/metric.py": "56af39dfc40b747b82ba80b431fdfe1cea621e56c4f4aecd3b0735661c05a897",
+  "motion_tokens/model/vocab.py": "8c62a4d53033d00579368c722006bbc61201822f51b61024e2e645859d480457",
+  "motion_tokens/music/chords.py": "edb32ca1bb7319c38f6a29a0dbd13f97e3a2a89bc9cb84403f2f93100ff7a5ce",
+  "motion_tokens/music/engine.py": "becc47cdbe094c949374c5270211ee65cc5274149b4ffa6141b6b741a19f381b",
+  "motion_tokens/music/midi.py": "9c2ec4a07f9fecd90b382c3d80cee2d9f20153f0d99d223e38d008474097de18",
+  "motion_tokens/music/placement.py": "d3285c2bd5494a5f3a8049b84fe06c1309c870cb840c59b8755d73e7b82b6ee8",
+  "motion_tokens/music/theory.py": "80bc661ddfb9ecaf54b4df587ee5cc865e41281693183eed64ee378a74d9c62b",
+  "motion_tokens/pipeline.py": "fea6a2334086f0393b67ffdf4a9d3d781db211f6bdb449c506d3546b44c65529",
+  "motion_tokens/signal/descriptors.py": "0766d596ca1f7591495229e50676996e63f7e108f7968c3f45410518a5ab0586",
+  "motion_tokens/signal/frontend.py": "e2095da2e210a3f09c946bd585fce7aa00641b88a2a36d5d72515dc63d741cb4",
+  "motion_tokens/signal/strokes.py": "cbfa6c43410bd7627596313533fcd4238bfb4c505f8e838e51817dd7a5d83d01"
+ },
+ "frozen_at": "2026-11-23T10:11:30",
+ "id": "28778950f74d",
+ "note": "Motion Tokens 1.0.0: method of the paper (17-chord set, MAP placement)"
+}
