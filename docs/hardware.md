@@ -14,7 +14,7 @@ gloves.
 
 ## Firmware
 
-The gloves run the Wireless-Gluvn firmware in its LIVE3 streaming mode. This repository contains only the host
+The gloves run the firmware in its LIVE3 streaming mode (firmware is available on request). This repository contains only the host
 side, which needs nothing else from the glove software:
 
 - `motion_tokens/live/protocol.py`: LIVE3 packet codec (samples, status and info packets with CRC16), unit
