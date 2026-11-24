@@ -165,7 +165,7 @@ rest pose drives CC74, and fingertip pressure switches the instrument through CC
 | CC 74 | forearm tilt from the rest pose | filter cutoff |
 | CC 16 | fingertip pressure (0 open / 127 pressed) | Instrument Rack chain selector |
 
-## Reproducing the paper
+## Reproducing the paper results
 
 The recording and evaluation protocol is in [docs/recording_protocol.md](docs/recording_protocol.md), the scripts in
 [experiments/](experiments/README.md):
