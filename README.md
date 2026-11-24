@@ -11,7 +11,7 @@ two sensor gloves and offline on recorded takes.
 This repository contains the complete method, the performer application, the evaluation protocol and the scripts
 that produce the results of the paper, with the recordings they are computed from.
 
-![System overview](docs/figures/overview.png)
+![System overview](docs/figures/overview.pdf)
 
 *Sensor glove stream → combined speed and strokes → stroke descriptor → PCA embedding → DP-GMM tokens → token
 posterior → token → chord → MIDI. Numbers in parentheses are the equations of the paper.*
