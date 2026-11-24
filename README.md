@@ -11,6 +11,22 @@ two sensor gloves and offline on recorded takes.
 This repository contains the complete method, the performer application, the evaluation protocol and the scripts
 that produce the results of the paper, with the recordings they are computed from.
 
+![System overview](docs/figures/overview.png)
+
+*Sensor glove stream → combined speed and strokes → stroke descriptor → PCA embedding → DP-GMM tokens → token
+posterior → token → chord → MIDI. Numbers in parentheses are the equations of the paper.*
+
+## Results
+
+On 12 held-out tutting performances (4 workflows, 5 seeds; `python -m motion_tokens results`):
+
+| | Result |
+|---|---|
+| Sequence retrieval from token strings (1-NN) | 0.90–0.92 across workflows (chance 0.28–0.31) |
+| Sequence retrieval from chord strings (1-NN) | 0.88–0.92 (chance 0.28–0.31) |
+| Root-motion quality $Q$ | 0.72–0.75 (random placement of the same tokens: 0.55–0.59) |
+| Chord latency after the stroke ends (median) | 97 ms: 80 ms segmentation decision, 17 ms host processing |
+
 ## Contents
 
 ```
@@ -29,7 +45,7 @@ Motion-Tokens/
 │   └── cli.py                command line (python -m motion_tokens)
 ├── experiments/              paper results, tables, figures, label-free parameter studies
 ├── tests/                    synthetic and real-data tests
-├── docs/                     recording protocol, sensor gloves
+├── docs/                     recording protocol, sensor gloves, overview figure
 └── data/library/            the 15 recorded takes of the paper and the trained model (data/README.md)
 ```
 
@@ -48,11 +64,11 @@ API and a virtual port (loopMIDI); on other systems use `--midi dry-run`, which 
 
 ## Quick start
 
-Replay a recorded take through the trained model, as fast as possible (no gloves needed). The new take, with its
-chords and `music.mid`, is kept in `data/library/takes/` and not used for training:
+Replay a recorded take through the trained model, as fast as possible (no gloves needed). The replayed take, with its
+chords and `music.mid`, goes to `data/library/trash/`, so the recorded takes stay unchanged:
 
 ```powershell
-python -m motion_tokens take --mode perform --model trained --replay data/library/takes/20261117-200153-493902_perform_Perform_2 --speed 0 --decide y --no-train
+python -m motion_tokens take --mode perform --model trained --replay data/library/takes/20261117-200153-493902_perform_Perform_2 --speed 0 --decide n
 ```
 
 Performer application:
