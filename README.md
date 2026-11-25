@@ -1,6 +1,6 @@
 # Motion Tokens
 
-**Unsupervised Discovery of Movement Vocabulary for Live Movement-to-Music Interactio**
+**Unsupervised Discovery of Movement Vocabulary for Live Movement-to-Music Interaction**
 
 Motion Tokens turns unlabeled wearable sensor data into discrete motion tokens (letters) during a performance and
 uses them to steer harmony in real time. A causal segmenter cuts the sensor stream into strokes, an online
