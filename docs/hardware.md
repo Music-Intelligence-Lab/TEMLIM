@@ -17,9 +17,9 @@ gloves.
 The gloves run the firmware in its LIVE3 streaming mode (firmware is available on request). This repository contains only the host
 side, which needs nothing else from the glove software:
 
-- `motion_tokens/live/protocol.py`: LIVE3 packet codec (samples, status and info packets with CRC16), unit
+- `temlim/live/protocol.py`: LIVE3 packet codec (samples, status and info packets with CRC16), unit
   conversion and clock alignment;
-- `motion_tokens/live/ble.py`: BLE client for both gloves (`bleak`), advertised as `Gluvn_L` and `Gluvn_R`, with
+- `temlim/live/ble.py`: BLE client for both gloves (`bleak`), advertised as `Gluvn_L` and `Gluvn_R`, with
   reconnection, gap detection and resend requests, and the gyroscope calibration command sent before a take.
 
 The firmware is an external dependency and is not part of this repository.
@@ -27,7 +27,7 @@ The firmware is an external dependency and is not part of this repository.
 ## Link check
 
 ```powershell
-python -m motion_tokens ble-test --seconds 60
+python -m temlim ble-test --seconds 60
 ```
 
 prints, every 2 s and per glove, connection state, samples, gaps, resends, reconnects, transport latency and the

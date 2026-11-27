@@ -1,5 +1,5 @@
 """Size G of the GMM behind the letters' prior covariance: held-out likelihood (one-SE rule,
-motion_tokens.pipeline.heldout_size) vs BIC.
+temlim.pipeline.heldout_size) vs BIC.
 
 A full-covariance component costs d + d(d+1)/2 parameters (630 at d = 34), so on recordings of a few hundred strokes
 the BIC penalty dominates and selects the smallest sizes of its grid. With a single take (the fresh-space bootstrap)
@@ -27,13 +27,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 warnings.filterwarnings("ignore")
 
-from motion_tokens.data.structure import load_structure  # noqa: E402
-from motion_tokens.eval.metrics import evaluate  # noqa: E402
-from motion_tokens.eval.replay import item_strokes  # noqa: E402
-from motion_tokens.library import Library  # noqa: E402
-from motion_tokens.model.letters import LetterModel  # noqa: E402
-from motion_tokens.paths import GT_SESSIONS, OUT_ROOT, UNLABELLED  # noqa: E402
-from motion_tokens.pipeline import L1Config  # noqa: E402
+from temlim.data.structure import load_structure  # noqa: E402
+from temlim.eval.metrics import evaluate  # noqa: E402
+from temlim.eval.replay import item_strokes  # noqa: E402
+from temlim.library import Library  # noqa: E402
+from temlim.model.letters import LetterModel  # noqa: E402
+from temlim.paths import GT_SESSIONS, OUT_ROOT, UNLABELLED  # noqa: E402
+from temlim.pipeline import L1Config  # noqa: E402
 from paper_results import occurrence_sets  # noqa: E402
 
 ALL = list(GT_SESSIONS) + list(UNLABELLED)

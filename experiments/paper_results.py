@@ -1,12 +1,12 @@
 """Paper results: every number and figure of the results section, from the recordings to tables and plots.
 
 Data   paper (default): the kept takes of the library that carry a ground truth (structure.json, written by
-       `python -m motion_tokens annotate`). Scripted record-mode takes are the training material (--train: names or
+       `python -m temlim annotate`). Scripted record-mode takes are the training material (--train: names or
        labels); every annotated take is a test item.
        --dev: the eight development recordings (four with ground truth), leave-one-recording-out.
 Rule   nothing is fitted on a test item: the letter model that scores item X is trained (label-free) on the training
        items other than X. Ground truth is read only by the scoring functions.
-Runs   each test item is replayed through the real-time engine (motion_tokens.eval.replay) in the four letter modes, for
+Runs   each test item is replayed through the real-time engine (temlim.eval.replay) in the four letter modes, for
        --seeds random states of the only stochastic step (the GMM behind the prior covariance). Replays are
        deterministic. Takes recorded live additionally report what happened live (their own logs).
 Out    <out>/results.json        all numbers           <out>/tables/*.csv|tex   paper tables
@@ -30,16 +30,16 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 warnings.filterwarnings("ignore")
 
-from motion_tokens import freeze  # noqa: E402
-from motion_tokens.data.structure import load_structure, stroke_aligned_occurrences  # noqa: E402
-from motion_tokens.eval import replay as RP  # noqa: E402
-from motion_tokens.eval.metrics import (boot_ci, cross_nn, evaluate, occurrence_strings, position_correct, reliability)  # noqa: E402
-from motion_tokens.eval.music_metrics import music_metrics  # noqa: E402
-from motion_tokens.eval.timing import commit_lag  # noqa: E402
-from motion_tokens.library import Library  # noqa: E402
-from motion_tokens.live.latency import pct, take_latency  # noqa: E402
-from motion_tokens.model.letters import LetterModel  # noqa: E402
-from motion_tokens.paths import GT_SESSIONS, OUT_ROOT, PAPER_ROOT, UNLABELLED  # noqa: E402
+from temlim import freeze  # noqa: E402
+from temlim.data.structure import load_structure, stroke_aligned_occurrences  # noqa: E402
+from temlim.eval import replay as RP  # noqa: E402
+from temlim.eval.metrics import (boot_ci, cross_nn, evaluate, occurrence_strings, position_correct, reliability)  # noqa: E402
+from temlim.eval.music_metrics import music_metrics  # noqa: E402
+from temlim.eval.timing import commit_lag  # noqa: E402
+from temlim.library import Library  # noqa: E402
+from temlim.live.latency import pct, take_latency  # noqa: E402
+from temlim.model.letters import LetterModel  # noqa: E402
+from temlim.paths import GT_SESSIONS, OUT_ROOT, PAPER_ROOT, UNLABELLED  # noqa: E402
 
 MODES = RP.LETTER_MODES
 L1_KEYS = ("nn_mixed", "nn_mixed_p", "nn_chance", "nn_all", "online_nn", "ler", "ned_within", "ned_between", "ned_ratio",
@@ -99,7 +99,7 @@ def dataset(a):
         raise SystemExit("No training takes: record-mode takes kept in the library are the training material "
                          "(or name them with --train).")
     if not test:
-        raise SystemExit("No annotated takes: run  python -m motion_tokens annotate <take>  on the scripted takes first.")
+        raise SystemExit("No annotated takes: run  python -m temlim annotate <take>  on the scripted takes first.")
     for n in items:
         meta[n]["train"] = n in train
     return dict(items=items, test=sorted(test), meta=meta, kind="library takes (model trained on record-mode takes)",

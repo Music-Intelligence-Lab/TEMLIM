@@ -124,22 +124,22 @@
   }
  },
  "files": {
-  "motion_tokens/live/engine.py": "ecdb1c8200f173fbc2dcfe4c4c069da5248f109462fbc98a1a1135b4a500370f",
-  "motion_tokens/live/protocol.py": "f0b58fe52b6c2c03d11724557d0bf64c25e70d2b5f483d3ce5d384a97b26d279",
-  "motion_tokens/model/letters.py": "5565c5bafcbe1471c794a2679160584af1020d6bbc7bd367e20f049956efaeaa",
-  "motion_tokens/model/metric.py": "56af39dfc40b747b82ba80b431fdfe1cea621e56c4f4aecd3b0735661c05a897",
-  "motion_tokens/model/vocab.py": "8c62a4d53033d00579368c722006bbc61201822f51b61024e2e645859d480457",
-  "motion_tokens/music/chords.py": "edb32ca1bb7319c38f6a29a0dbd13f97e3a2a89bc9cb84403f2f93100ff7a5ce",
-  "motion_tokens/music/engine.py": "becc47cdbe094c949374c5270211ee65cc5274149b4ffa6141b6b741a19f381b",
-  "motion_tokens/music/midi.py": "9c2ec4a07f9fecd90b382c3d80cee2d9f20153f0d99d223e38d008474097de18",
-  "motion_tokens/music/placement.py": "d3285c2bd5494a5f3a8049b84fe06c1309c870cb840c59b8755d73e7b82b6ee8",
-  "motion_tokens/music/theory.py": "80bc661ddfb9ecaf54b4df587ee5cc865e41281693183eed64ee378a74d9c62b",
-  "motion_tokens/pipeline.py": "fea6a2334086f0393b67ffdf4a9d3d781db211f6bdb449c506d3546b44c65529",
-  "motion_tokens/signal/descriptors.py": "0766d596ca1f7591495229e50676996e63f7e108f7968c3f45410518a5ab0586",
-  "motion_tokens/signal/frontend.py": "e2095da2e210a3f09c946bd585fce7aa00641b88a2a36d5d72515dc63d741cb4",
-  "motion_tokens/signal/strokes.py": "cbfa6c43410bd7627596313533fcd4238bfb4c505f8e838e51817dd7a5d83d01"
+  "temlim/live/engine.py": "ecdb1c8200f173fbc2dcfe4c4c069da5248f109462fbc98a1a1135b4a500370f",
+  "temlim/live/protocol.py": "f0b58fe52b6c2c03d11724557d0bf64c25e70d2b5f483d3ce5d384a97b26d279",
+  "temlim/model/letters.py": "5565c5bafcbe1471c794a2679160584af1020d6bbc7bd367e20f049956efaeaa",
+  "temlim/model/metric.py": "56af39dfc40b747b82ba80b431fdfe1cea621e56c4f4aecd3b0735661c05a897",
+  "temlim/model/vocab.py": "8c62a4d53033d00579368c722006bbc61201822f51b61024e2e645859d480457",
+  "temlim/music/chords.py": "edb32ca1bb7319c38f6a29a0dbd13f97e3a2a89bc9cb84403f2f93100ff7a5ce",
+  "temlim/music/engine.py": "becc47cdbe094c949374c5270211ee65cc5274149b4ffa6141b6b741a19f381b",
+  "temlim/music/midi.py": "9c2ec4a07f9fecd90b382c3d80cee2d9f20153f0d99d223e38d008474097de18",
+  "temlim/music/placement.py": "d3285c2bd5494a5f3a8049b84fe06c1309c870cb840c59b8755d73e7b82b6ee8",
+  "temlim/music/theory.py": "80bc661ddfb9ecaf54b4df587ee5cc865e41281693183eed64ee378a74d9c62b",
+  "temlim/pipeline.py": "18a97df547ff5b5be8fe558e6ee97fb76ac7be76e7028dae3a718da1617ecc7e",
+  "temlim/signal/descriptors.py": "0766d596ca1f7591495229e50676996e63f7e108f7968c3f45410518a5ab0586",
+  "temlim/signal/frontend.py": "e2095da2e210a3f09c946bd585fce7aa00641b88a2a36d5d72515dc63d741cb4",
+  "temlim/signal/strokes.py": "cbfa6c43410bd7627596313533fcd4238bfb4c505f8e838e51817dd7a5d83d01"
  },
- "frozen_at": "2026-11-23T10:11:30",
- "id": "28778950f74d",
- "note": "Motion Tokens 1.0.0: method of the paper (17-chord set, MAP placement)"
+ "frozen_at": "2026-11-27T11:43:23",
+ "id": "3710e9f8c455",
+ "note": "TEMLIM 1.0.0: method of the paper (17-chord set, MAP placement); package renamed from motion_tokens, supersedes 28778950f74d (rename only, same method)"
 }

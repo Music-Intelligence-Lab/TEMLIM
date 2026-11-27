@@ -32,10 +32,10 @@ import matplotlib.ticker  # noqa: E402,F401
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Patch, Rectangle  # noqa: E402
 
-from motion_tokens.data.structure import load_structure, stroke_aligned_occurrences  # noqa: E402
-from motion_tokens.eval.metrics import ALPHABET, boot_ci, distance_matrix, letter_name, online_nn  # noqa: E402
-from motion_tokens.eval.timing import item_grid  # noqa: E402
-from motion_tokens.signal.strokes import combined_speed  # noqa: E402
+from temlim.data.structure import load_structure, stroke_aligned_occurrences  # noqa: E402
+from temlim.eval.metrics import ALPHABET, boot_ci, distance_matrix, letter_name, online_nn  # noqa: E402
+from temlim.eval.timing import item_grid  # noqa: E402
+from temlim.signal.strokes import combined_speed  # noqa: E402
 
 W = 4.8
 MODES = ("perform", "adapt", "teach", "teach_fresh")
@@ -719,7 +719,7 @@ def make_all(out, items=None, item=None):
     out = Path(out)
     res = json.loads((out / "results.json").read_text(encoding="utf-8"))
     if items is None:
-        from motion_tokens.library import Library
+        from temlim.library import Library
         lib = Library(res["provenance"].get("library")) if res["provenance"].get("library") else Library()
         items = {n: (lib.root / "takes" / n if (lib.root / "takes" / n).is_dir() else n) for n in res["provenance"]["items"]}
     notes = {}
@@ -751,7 +751,7 @@ def only_fig1(out, item=None):
     """Redraw fig1_pipeline from results.json and the stored runs (no recomputation)."""
     out = Path(out)
     res = json.loads((out / "results.json").read_text(encoding="utf-8"))
-    from motion_tokens.library import Library
+    from temlim.library import Library
     lib = Library(res["provenance"].get("library")) if res["provenance"].get("library") else Library()
     items = {n: (lib.root / "takes" / n if (lib.root / "takes" / n).is_dir() else n) for n in res["provenance"]["items"]}
     (out / "figures").mkdir(exist_ok=True)

@@ -1,4 +1,4 @@
-"""Motion Tokens: online discovery of motion tokens (letters) from wearable sensor streams, and a harmonic response
+"""TEMLIM: online discovery of motion tokens (letters) from wearable sensor streams, and a harmonic response
 policy that turns them into MIDI in real time.
 
 Package layout

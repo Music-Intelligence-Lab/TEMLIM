@@ -1,4 +1,4 @@
-"""Motion Tokens performer app (PyQt6 + pyqtgraph). No code needed: choose what to do, press Start, perform, decide.
+"""TEMLIM performer app (PyQt6 + pyqtgraph). No code needed: choose what to do, press Start, perform, decide.
 
 Screens
   Start    the four workflows (Record / Teach / Perform / Perform + learn), the model,
@@ -120,7 +120,7 @@ class StartPage(QtWidgets.QWidget):
         super().__init__()
         self.lib = lib
         v = QtWidgets.QVBoxLayout(self)
-        t = QtWidgets.QLabel("Motion Tokens")
+        t = QtWidgets.QLabel("TEMLIM")
         t.setObjectName("title")
         v.addWidget(t)
         sub = QtWidgets.QLabel("Choose what you want to do, press Start, and perform. You decide afterwards whether to keep the take.")
@@ -465,7 +465,7 @@ class App(QtWidgets.QMainWindow):
     def __init__(self, lib=None):
         super().__init__()
         self.lib = lib or Library()
-        self.setWindowTitle("Motion Tokens")
+        self.setWindowTitle("TEMLIM")
         self.resize(1280, 860)
         self.stack = QtWidgets.QStackedWidget()
         self.setCentralWidget(self.stack)

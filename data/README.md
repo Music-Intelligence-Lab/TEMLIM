@@ -22,21 +22,21 @@
 | `20261117-220902-928524_teach_TeachFresh_3` | Teach, fresh space | 3.2 | 267 | yes |
 
 - The three Record takes are the training material; the twelve other takes are scored
-  (`python -m motion_tokens results`, see `experiments/README.md`).
+  (`python -m temlim results`, see `experiments/README.md`).
 - `models/trained.npz` is the model the Perform, Perform + learn and Teach (saved space) takes were performed with.
-  `python -m motion_tokens results` retrains it from the Record takes for every seed; the stored copy is used for the
+  `python -m temlim results` retrains it from the Record takes for every seed; the stored copy is used for the
   replay of each take in its own workflow and for the quick start.
 - `raw.npz` holds every native sensor sample as received. `script.json` is the script written before the take,
   `structure.json` the ground truth written by `annotate`; the other files were written by the engine during the take.
 
 ## Layout
 
-Recordings, takes and models are read from this folder (paths in `motion_tokens/paths.py`). Raw recordings are
+Recordings, takes and models are read from this folder (paths in `temlim/paths.py`). Raw recordings are
 read-only for the code; every derived output is written under `results/`.
 
 ```
 data/
-├── library/                          performer library (motion_tokens/library.py)
+├── library/                          performer library (temlim/library.py)
 │   ├── inbox/<take>/                 a take that has just ended and awaits Keep / Discard
 │   ├── takes/<take>/                 kept takes
 │   ├── trash/<take>/                 discarded takes (recoverable)
@@ -49,7 +49,7 @@ data/
 
 ## Take folder
 
-Written by `motion_tokens/live/engine.py` (`TakeLog`) and `motion_tokens/session.py`:
+Written by `temlim/live/engine.py` (`TakeLog`) and `temlim/session.py`:
 
 | File | Content |
 |---|---|
@@ -68,12 +68,12 @@ The 16 channels of a hand are `ax ay az` (m/s²), `gx gy gz` (rad/s), `flex0..4`
 ## Development recordings
 
 One CSV per hand with the columns `device_unwrapped_us, host_time_s, seq, imu_valid, clock_valid, ax, ay, az, gx,
-gy, gz, flex0..flex4, fsr0..fsr4` and optional `valid_flex*` / `valid_fsr*` flags (`motion_tokens/data/recordings.py`).
-The names used by the development studies are listed in `motion_tokens/paths.py` (`GT_SESSIONS`, `UNLABELLED`).
+gy, gz, flex0..flex4, fsr0..fsr4` and optional `valid_flex*` / `valid_fsr*` flags (`temlim/data/recordings.py`).
+The names used by the development studies are listed in `temlim/paths.py` (`GT_SESSIONS`, `UNLABELLED`).
 
 ## Ground truth
 
 `structure.json` lists the sections of a take in order; each section has `start_s`, `end_s`, `phase` (block or
 mixed), `spaced`, and its occurrences (`type`, `submovements`, and `start_s` / `end_s` where the boundaries are
-measured from the rests). See `motion_tokens/eval/protocol.py` and `motion_tokens/data/structure.py`. Ground truth
+measured from the rests). See `temlim/eval/protocol.py` and `temlim/data/structure.py`. Ground truth
 is read only by the evaluation code.

@@ -13,19 +13,19 @@ from unittest.mock import patch
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from motion_tokens.live.protocol import crc16, decode, encode_samples, Converter, InfoAssembler
-from motion_tokens.live.ble import GloveLink
-from motion_tokens.live.latency import analyze_wav
-from motion_tokens.music.midi import MidiScheduler
-from motion_tokens.signal.descriptors import PCA95
-from motion_tokens.library import Library
-from motion_tokens.session import Session
+from temlim.live.protocol import crc16, decode, encode_samples, Converter, InfoAssembler
+from temlim.live.ble import GloveLink
+from temlim.live.latency import analyze_wav
+from temlim.music.midi import MidiScheduler
+from temlim.signal.descriptors import PCA95
+from temlim.library import Library
+from temlim.session import Session
 
 
 class TransportTests(unittest.TestCase):
     def test_record_only_needs_no_midi_device(self):
         with tempfile.TemporaryDirectory() as d:
-            with patch('motion_tokens.music.midi.WinMMOut', side_effect=AssertionError('must not open MIDI')):
+            with patch('temlim.music.midi.WinMMOut', side_effect=AssertionError('must not open MIDI')):
                 s = Session('record', library=Library(d), midi='winmm')
                 self.assertIsNone(s.sched.out)
                 s.stop()
@@ -53,8 +53,8 @@ class TransportTests(unittest.TestCase):
         module = types.SimpleNamespace(BleakClient=Client, BleakScanner=object)
         now = [0.0]
         async def fast_sleep(dt): now[0] += dt
-        with patch.dict(sys.modules, bleak=module), patch('motion_tokens.live.ble.time.perf_counter', lambda: now[0]), \
-             patch('motion_tokens.live.ble.asyncio.sleep', fast_sleep):
+        with patch.dict(sys.modules, bleak=module), patch('temlim.live.ble.time.perf_counter', lambda: now[0]), \
+             patch('temlim.live.ble.asyncio.sleep', fast_sleep):
             link.loop.run_until_complete(link._keep(h))
         self.assertEqual(commands[:2], ['LIVE3_INFO', 'LIVE3_START:100:1:300'])
         self.assertEqual(h.stats['watchdog'], 1)
@@ -62,7 +62,7 @@ class TransportTests(unittest.TestCase):
         link.loop.close()
 
     def test_boundary_matching_and_empty_neighbors(self):
-        from motion_tokens.eval.metrics import boundary_scores, nn_accuracy
+        from temlim.eval.metrics import boundary_scores, nn_accuracy
         r = boundary_scores([9, 10, 11], [10])
         self.assertEqual((r['boundary_tp'], r['boundary_fp']), (1, 2))
         with self.assertRaises(ValueError):

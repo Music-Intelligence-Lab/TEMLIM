@@ -14,13 +14,13 @@ import numpy as np
 HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[1]))
 
-from motion_tokens.live.protocol import (ClockAligner, Converter, F_RESENT, crc16, decode, encode_samples,  # noqa: E402
+from temlim.live.protocol import (ClockAligner, Converter, F_RESENT, crc16, decode, encode_samples,  # noqa: E402
                                   normalize_adc)
-from motion_tokens.model.vocab import VocabParams, Vocabulary  # noqa: E402
-from motion_tokens.music.engine import MusicEngine  # noqa: E402
-from motion_tokens.music.midi import write_smf  # noqa: E402
-from motion_tokens.music.theory import Key, nrt, nrt_path, triad_pcs, voice  # noqa: E402
-from motion_tokens.signal.strokes import StrokeParams, segment  # noqa: E402
+from temlim.model.vocab import VocabParams, Vocabulary  # noqa: E402
+from temlim.music.engine import MusicEngine  # noqa: E402
+from temlim.music.midi import write_smf  # noqa: E402
+from temlim.music.theory import Key, nrt, nrt_path, triad_pcs, voice  # noqa: E402
+from temlim.signal.strokes import StrokeParams, segment  # noqa: E402
 
 FAILS = []
 
@@ -138,12 +138,12 @@ def test_theory():
 
 
 def test_frontend_real():
-    from motion_tokens.paths import RECORDINGS
+    from temlim.paths import RECORDINGS
     if not (RECORDINGS / "Live_P01").exists():
         print("skip real-data front-end check (Live_P01 absent)")
         return
-    from motion_tokens.data.recordings import load_recording
-    from motion_tokens.signal.frontend import Grid, StreamingGrid
+    from temlim.data.recordings import load_recording
+    from temlim.signal.frontend import Grid, StreamingGrid
     rec = load_recording("P01")
     t0 = rec.span[0] + 30
     for h in rec.hands.values():

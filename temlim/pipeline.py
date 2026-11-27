@@ -1,6 +1,6 @@
 """Letter pipeline: recording -> grid -> strokes -> descriptors -> embedding -> letters, plus caching.
 
-Everything here is label-free. Ground truth enters only through motion_tokens.eval.
+Everything here is label-free. Ground truth enters only through temlim.eval.
 """
 from dataclasses import asdict, dataclass, field
 import hashlib

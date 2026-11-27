@@ -2,10 +2,10 @@
 
 The fingerprint covers (a) the source files that define what the instrument computes, from the native samples to
 the MIDI messages, and (b) every default parameter of that chain. It is written once to FREEZE.json
-(python -m motion_tokens freeze --write) and compared afterwards (python -m motion_tokens freeze): a take, a model or
+(python -m temlim freeze --write) and compared afterwards (python -m temlim freeze): a take, a model or
 a results folder carries the identifier it was made with, so a result can always be traced to the exact method, and
 a later edit of a method file is detected.
-Evaluation code (motion_tokens/eval, experiments) and the user interface are outside the fingerprint: they do not
+Evaluation code (temlim/eval, experiments) and the user interface are outside the fingerprint: they do not
 change what the instrument computes.
 """
 from dataclasses import asdict
@@ -16,20 +16,20 @@ from .paths import ROOT
 
 MANIFEST = ROOT / "FREEZE.json"
 METHOD_FILES = (
-    "motion_tokens/signal/frontend.py",      # resampling to the 100 Hz grid, causal smoothing, physical quantities
-    "motion_tokens/signal/strokes.py",       # stroke segmentation
-    "motion_tokens/signal/descriptors.py",   # stroke descriptor, scaling, PCA
-    "motion_tokens/pipeline.py",             # letter configuration, prior covariance estimate
-    "motion_tokens/model/vocab.py",          # online DP-GMM letter vocabulary
-    "motion_tokens/model/letters.py",        # letter model, modes, confidence temperature
-    "motion_tokens/model/metric.py",         # repetition pairs (confidence temperature)
-    "motion_tokens/music/theory.py",         # keys, root motion, neo-Riemannian transforms, voicing
-    "motion_tokens/music/chords.py",         # chord set, progression score, chord voicing
-    "motion_tokens/music/placement.py",      # letter -> chord placement
-    "motion_tokens/music/engine.py",         # letters -> chords, cadences, modulation, controls
-    "motion_tokens/music/midi.py",           # MIDI scheduling
-    "motion_tokens/live/engine.py",          # real-time loop, accent lane, take log
-    "motion_tokens/live/protocol.py",        # LIVE3 codec, unit conversion, clock alignment
+    "temlim/signal/frontend.py",      # resampling to the 100 Hz grid, causal smoothing, physical quantities
+    "temlim/signal/strokes.py",       # stroke segmentation
+    "temlim/signal/descriptors.py",   # stroke descriptor, scaling, PCA
+    "temlim/pipeline.py",             # letter configuration, prior covariance estimate
+    "temlim/model/vocab.py",          # online DP-GMM letter vocabulary
+    "temlim/model/letters.py",        # letter model, modes, confidence temperature
+    "temlim/model/metric.py",         # repetition pairs (confidence temperature)
+    "temlim/music/theory.py",         # keys, root motion, neo-Riemannian transforms, voicing
+    "temlim/music/chords.py",         # chord set, progression score, chord voicing
+    "temlim/music/placement.py",      # letter -> chord placement
+    "temlim/music/engine.py",         # letters -> chords, cadences, modulation, controls
+    "temlim/music/midi.py",           # MIDI scheduling
+    "temlim/live/engine.py",          # real-time loop, accent lane, take log
+    "temlim/live/protocol.py",        # LIVE3 codec, unit conversion, clock alignment
 )
 BOOTSTRAP_STROKES = 96             # Teach on a fresh space: strokes used to fit the movement space
 #                                    (label-free choice: experiments/label_free_tuning.py, 'bootstrap')

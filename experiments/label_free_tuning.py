@@ -35,14 +35,14 @@ from scipy.special import logsumexp
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 warnings.filterwarnings("ignore")
 
-from motion_tokens.data.recordings import load_recording  # noqa: E402
-from motion_tokens.model.metric import mine_pairs  # noqa: E402
-from motion_tokens.model.vocab import VocabParams, Vocabulary  # noqa: E402
-from motion_tokens.paths import GT_SESSIONS, OUT_ROOT, UNLABELLED  # noqa: E402
-from motion_tokens.pipeline import Embedder, L1Config, estimate_sigma_w, session_strokes  # noqa: E402
-from motion_tokens.signal.descriptors import PCA95, StrokeFeatures  # noqa: E402
-from motion_tokens.signal.frontend import Grid  # noqa: E402
-from motion_tokens.signal.strokes import StrokeParams, reference_segment, segment  # noqa: E402
+from temlim.data.recordings import load_recording  # noqa: E402
+from temlim.model.metric import mine_pairs  # noqa: E402
+from temlim.model.vocab import VocabParams, Vocabulary  # noqa: E402
+from temlim.paths import GT_SESSIONS, OUT_ROOT, UNLABELLED  # noqa: E402
+from temlim.pipeline import Embedder, L1Config, estimate_sigma_w, session_strokes  # noqa: E402
+from temlim.signal.descriptors import PCA95, StrokeFeatures  # noqa: E402
+from temlim.signal.frontend import Grid  # noqa: E402
+from temlim.signal.strokes import StrokeParams, reference_segment, segment  # noqa: E402
 
 ALL = list(GT_SESSIONS) + list(UNLABELLED)
 
@@ -229,7 +229,7 @@ def segmenter_study():
 def points_study():
     """R^2 of the stroke trajectory rebuilt (linear interpolation) from n equally spaced points, per channel family,
     on the robustly scaled channels (the units the descriptor uses)."""
-    from motion_tokens.signal.descriptors import FAM_TRAJ, FLOOR
+    from temlim.signal.descriptors import FAM_TRAJ, FLOOR
     grids = {s: Grid(fs=100.0).run(load_recording(s)) for s in ALL}
     p = StrokeParams()
     segs = {s: segment(g, p) for s, g in grids.items()}

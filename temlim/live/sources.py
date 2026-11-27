@@ -1,5 +1,5 @@
 """Sample sources for the engine: recordings / library takes replayed as if live (in arrival order, optionally in
-real time), and the live BLE gloves (motion_tokens.live.ble)."""
+real time), and the live BLE gloves (temlim.live.ble)."""
 import time
 
 import numpy as np

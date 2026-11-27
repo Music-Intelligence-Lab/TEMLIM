@@ -1,6 +1,6 @@
 # Recording and evaluation protocol
 
-The evaluation takes follow scripts written before the recording (`motion_tokens/eval/protocol.py`). Ground truth
+The evaluation takes follow scripts written before the recording (`temlim/eval/protocol.py`). Ground truth
 is used only to score the output; it never enters segmentation, training or model selection.
 
 ## Choreography
@@ -22,7 +22,7 @@ Freestyle takes are recorded without a script; their order is declared after the
 ## Session
 
 ```powershell
-python -m motion_tokens plan --words A=8 B=7 C=10 --takes 3
+python -m temlim plan --words A=8 B=7 C=10 --takes 3
 ```
 
 writes one script and one cue sheet per take, and the ordered list of commands, to `results/paper/scripts/`
@@ -30,10 +30,10 @@ writes one script and one cue sheet per take, and the ordered list of commands, 
 
 1. The gloves run their gyroscope calibration (automatic; keep both gloves still on the table).
 2. The performer holds the rest pose for 3 s, then follows the cue sheet.
-3. `python -m motion_tokens check <take>` reports link statistics, transport latency, movement during the rest-pose
+3. `python -m temlim check <take>` reports link statistics, transport latency, movement during the rest-pose
    estimate, commit reasons and, after annotation, strokes per declared sub-movement (thresholds in
-   `motion_tokens/eval/qc.py`).
-4. `python -m motion_tokens annotate <take>` writes the ground truth from the script and the rests of the take.
+   `temlim/eval/qc.py`).
+4. `python -m temlim annotate <take>` writes the ground truth from the script and the rests of the take.
 
 Order of the session:
 
@@ -61,9 +61,9 @@ In every workflow except Record the MIDI output drives the DAW, so the performer
 
 ## Scoring
 
-`python -m motion_tokens results` (`experiments/paper_results.py`) replays every scored take from its sensor log
+`python -m temlim results` (`experiments/paper_results.py`) replays every scored take from its sensor log
 through the real-time engine in each of the four workflows, with five seeds for the only stochastic step (the GMM
 behind the prior covariance; Teach on a fresh space uses a fixed random state and runs once). The letter model that
-scores a take is trained, without labels, on the Record takes. Metrics are defined in `motion_tokens/eval/metrics.py`
-and `motion_tokens/eval/music_metrics.py`; each test take is averaged over seeds, then the mean and standard
+scores a take is trained, without labels, on the Record takes. Metrics are defined in `temlim/eval/metrics.py`
+and `temlim/eval/music_metrics.py`; each test take is averaged over seeds, then the mean and standard
 deviation over takes are reported.

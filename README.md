@@ -1,8 +1,8 @@
-# Motion Tokens
+# TEMLIM
 
 **Unsupervised Discovery of Movement Vocabulary for Live Movement-to-Music Interaction**
 
-Motion Tokens turns unlabeled wearable sensor data into discrete motion tokens (letters) during a performance and
+TEMLIM turns unlabeled wearable sensor data into discrete motion tokens (letters) during a performance and
 uses them to steer harmony in real time. A causal segmenter cuts the sensor stream into strokes, an online
 Dirichlet-process Gaussian mixture (DP-GMM) assigns each stroke a token without labels or a preset vocabulary size,
 and a music response policy maps tokens, finger closure and stillness to MIDI. The same engine runs live with
@@ -18,7 +18,7 @@ posterior → token → chord → MIDI. Numbers in parentheses are the equations
 
 ## Results
 
-On 12 held-out tutting performances (4 workflows, 5 seeds; `python -m motion_tokens results`):
+On 12 held-out tutting performances (4 workflows, 5 seeds; `python -m temlim results`):
 
 | | Result |
 |---|---|
@@ -30,8 +30,8 @@ On 12 held-out tutting performances (4 workflows, 5 seeds; `python -m motion_tok
 ## Contents
 
 ```
-Motion-Tokens/
-├── motion_tokens/            Python package
+TEMLIM/
+├── temlim/                   Python package
 │   ├── signal/               causal front end, stroke segmentation, stroke descriptor
 │   ├── model/                robust scaling + PCA embedding, online DP-GMM vocabulary, confidence temperature
 │   ├── music/                chord set, letter -> chord placement, chord engine, neo-Riemannian modulation, MIDI
@@ -42,7 +42,7 @@ Motion-Tokens/
 │   ├── session.py            one take in one workflow, offline training
 │   ├── library.py            takes and models
 │   ├── freeze.py             method fingerprint
-│   └── cli.py                command line (python -m motion_tokens)
+│   └── cli.py                command line (python -m temlim)
 ├── experiments/              paper results, tables, figures, label-free parameter studies
 ├── tests/                    synthetic and real-data tests
 ├── docs/                     recording protocol, sensor gloves, overview figure
@@ -52,13 +52,13 @@ Motion-Tokens/
 ## Installation
 
 ```powershell
-git clone https://github.com/helenejabbour/Motion-Tokens.git
-cd Motion-Tokens
+git clone https://github.com/helenejabbour/Motion-Tokens.git TEMLIM
+cd TEMLIM
 pip install -r requirements.txt
 ```
 
 Run every command from the repository root (or install it in place with `pip install -e .[all]`, which adds the
-`motion-tokens` command). Tested with Python 3.14 on Windows 11. MIDI output to a DAW uses the Windows multimedia
+`temlim` command). Tested with Python 3.14 on Windows 11. MIDI output to a DAW uses the Windows multimedia
 API and a virtual port (loopMIDI); on other systems use `--midi dry-run`, which logs the MIDI messages and writes
 `music.mid` for every take.
 
@@ -68,28 +68,28 @@ Replay a recorded take through the trained model, as fast as possible (no gloves
 chords and `music.mid`, goes to `data/library/trash/`, so the recorded takes stay unchanged:
 
 ```powershell
-python -m motion_tokens take --mode perform --model trained --replay data/library/takes/20261117-200153-493902_perform_Perform_2 --speed 0 --decide n
+python -m temlim take --mode perform --model trained --replay data/library/takes/20261117-200153-493902_perform_Perform_2 --speed 0 --decide n
 ```
 
 Performer application:
 
 ```powershell
-python -m motion_tokens app
+python -m temlim app
 ```
 
 From the terminal with the gloves and sound through loopMIDI:
 
 ```powershell
-python -m motion_tokens take --mode record --label "rehearsal"
-python -m motion_tokens train --kept --name my_model
-python -m motion_tokens take --mode perform --model my_model --midi winmm
-python -m motion_tokens take --mode adapt --model my_model --midi winmm
-python -m motion_tokens take --mode teach --model my_model --midi winmm --save-model my_teach
-python -m motion_tokens take --mode teach --fresh-encoder --midi winmm
+python -m temlim take --mode record --label "rehearsal"
+python -m temlim train --kept --name my_model
+python -m temlim take --mode perform --model my_model --midi winmm
+python -m temlim take --mode adapt --model my_model --midi winmm
+python -m temlim take --mode teach --model my_model --midi winmm --save-model my_teach
+python -m temlim take --mode teach --fresh-encoder --midi winmm
 ```
 
 After each take the performer keeps or discards it; kept takes can train new models
-(`python -m motion_tokens library list | models | keep | discard | restore`).
+(`python -m temlim library list | models | keep | discard | restore`).
 
 ## Workflows
 
@@ -116,11 +116,11 @@ $$s_n=\sqrt{\textstyle\sum_{h\in\{L,R\}}\big(\lVert\boldsymbol{\omega}_{h,n}\rVe
 is smoothed (4 Hz) and segmented by a causal hysteresis peak–valley detector (prominence 0.6 rad/s, minimum peak
 0.8 rad/s). A stroke runs from the preceding valley, or the exit from rest, to the next valley; it is committed when
 the speed rises again or stays below max(0.35, 0.25 · peak) rad/s for 30 ms. Strokes last 0.12–2.5 s.
-(`motion_tokens/signal/strokes.py`)
+(`temlim/signal/strokes.py`)
 
 **Descriptor and embedding.** A stroke is described by its 32 channels at 8 equally spaced instants (time-normalized),
 robustly scaled (median, MAD) and weighted per sensor family, and projected by PCA keeping 95 % of the training
-variance. (`motion_tokens/signal/descriptors.py`, `motion_tokens/pipeline.py`)
+variance. (`temlim/signal/descriptors.py`, `temlim/pipeline.py`)
 
 **Vocabulary.** Each stroke is assigned, one at a time, to an existing letter or a new one by maximum a posteriori
 under a DP-GMM with full covariances and a Normal-Inverse-Wishart prior (α = 1, κ₀ = 0.05, ν₀ = D + 6). The prior
@@ -128,24 +128,24 @@ scale is set by the within-component covariance of a GMM fitted to the training 
 held-out likelihood across training recordings (one-SE rule, grid 4–64), or by BIC for the single-take fit of a fresh
 space. A new letter stays tentative until a second stroke joins it within 40 strokes and is retired otherwise; the
 vocabulary holds at most 36 letters. The confidence of a stroke is its letter's posterior probability at a temperature
-fitted without labels on mined repetition pairs. (`motion_tokens/model/`)
+fitted without labels on mined repetition pairs. (`temlim/model/`)
 
 **Chord lane.** A confirmed token sounds a chord on a pad (channel 1) and a bass (channel 2). In a major key the
 chord set holds the six diatonic triads, their diatonic sevenths (Imaj7, ii7, iii7, IVmaj7, V7, vi7) and five triads
 borrowed from the parallel minor (♭III, iv, v, ♭VI, ♭VII); slots are defined relative to the key and follow it through
-modulations (`motion_tokens/music/chords.py`). Trained letters are placed by maximizing
+modulations (`temlim/music/chords.py`). Trained letters are placed by maximizing
 
 $$J(\sigma)=H(\sigma)-U(\sigma)+C(\sigma),$$
 
 where H rewards strong progressions between letters that follow each other in the training recordings, U penalizes
 crowding of letters on the same chord, and C is a prior that gives seventh and borrowed chords only to letters with
-enough strokes (β = 4, λ = 0.15, ρ_max = 0.5, e_min = 8 strokes; `motion_tokens/music/placement.py`). A letter born
+enough strokes (β = 4, λ = 0.15, ρ_max = 0.5, e_min = 8 strokes; `temlim/music/placement.py`). A letter born
 during a take is placed once, at its first full sounding, from the chord before it and its observed transitions to
 placed letters. Placements never change, so a repeated sequence returns as the same progression. Finger closure at the
 end of the stroke selects root position, first or second inversion (6/5 and 4/3 for sevenths) at the tertiles of the
 training strokes' closure. Letters that share a chord get letter-specific top voices (chord tone r mod 3 on top for
 the r-th letter on that chord, one octave higher for r ≥ 3). A stroke whose confidence is below 0.5
-keeps the current chord; a tentative letter plays a passing tone. (`motion_tokens/music/engine.py`)
+keeps the current chord; a tentative letter plays a passing tone. (`temlim/music/engine.py`)
 
 **Stillness, accent and control lanes.** While the performer holds still, the harmony resolves to the tonic after
 1.2 s, the key moves by a neo-Riemannian transformation of its tonic triad after 4 s (R and L alternately), the pad is
@@ -171,17 +171,17 @@ The recording and evaluation protocol is in [docs/recording_protocol.md](docs/re
 [experiments/](experiments/README.md):
 
 ```powershell
-python -m motion_tokens results
+python -m temlim results
 ```
 
 trains the letter model on the three Record takes in `data/library/takes/`, replays the twelve scored takes through
 the real-time engine in the four workflows (five seeds; one run for Teach on a fresh space) and writes `results/paper/results/` with `results.json`, the tables, the figures and `REPORT.md`. Every take,
-model and result carries the method fingerprint of `FREEZE.json` (`python -m motion_tokens freeze`).
+model and result carries the method fingerprint of `FREEZE.json` (`python -m temlim freeze`).
 
 ## Sensor gloves
 
 The live instrument reads two gloves through the LIVE3 streaming mode of their firmware; the host side is in
-`motion_tokens/live/`. See [docs/hardware.md](docs/hardware.md).
+`temlim/live/`. See [docs/hardware.md](docs/hardware.md).
 
 ## Tests
 
@@ -198,8 +198,8 @@ The tests need neither gloves nor a MIDI device; the real-data tests run when th
 ## Citation
 
 ```bibtex
-@inproceedings{motiontokens,
-  title  = {Motion Tokens: Unsupervised Discovery of Motion Vocabularies for Live Harmonic Interaction},
+@inproceedings{temlim,
+  title  = {TEMLIM: Unsupervised Discovery of Motion Vocabularies for Live Harmonic Interaction},
   author = {Anonymous authors},
   year   = {2026},
   note   = {Under review}

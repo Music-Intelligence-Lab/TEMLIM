@@ -1,12 +1,12 @@
-"""Motion Tokens command line (run from the repository root).
+"""TEMLIM command line (run from the repository root).
 
-  python -m motion_tokens app                         performer app
-  python -m motion_tokens take --mode perform         a take from the terminal (gloves)
-  python -m motion_tokens take --mode teach --replay <take> --speed 1 --midi winmm
-  python -m motion_tokens train --kept --name my_model
-  python -m motion_tokens library list | models | keep <take> | discard <take> | restore <take>
-  python -m motion_tokens ble-test --seconds 60       LIVE3 link check (both gloves)
-  python -m motion_tokens latency analyze --wav tap.wav --label accent
+  python -m temlim app                         performer app
+  python -m temlim take --mode perform         a take from the terminal (gloves)
+  python -m temlim take --mode teach --replay <take> --speed 1 --midi winmm
+  python -m temlim train --kept --name my_model
+  python -m temlim library list | models | keep <take> | discard <take> | restore <take>
+  python -m temlim ble-test --seconds 60       LIVE3 link check (both gloves)
+  python -m temlim latency analyze --wav tap.wav --label accent
 Recording protocol (docs/recording_protocol.md):
   ... freeze                      is the method the frozen one?
   ... plan --words A=8 B=7 C=10   scripts and the command list for the whole recording session
@@ -14,7 +14,7 @@ Recording protocol (docs/recording_protocol.md):
   ... check <take>                acceptance check of a take
   ... annotate <take>             ground truth from the script and the rests of the take
   ... results                     all tables and figures (experiments/paper_results.py)
-Modes: record | teach | perform | adapt  (see motion_tokens/session.py). MIDI: dry-run (default) or winmm (loopMIDI).
+Modes: record | teach | perform | adapt  (see temlim/session.py). MIDI: dry-run (default) or winmm (loopMIDI).
 """
 import argparse
 import json
@@ -58,19 +58,19 @@ def resolve_take(lib, name):
 
 
 def resolve_script(name):
-    from motion_tokens.paths import PAPER_ROOT
+    from temlim.paths import PAPER_ROOT
     p = Path(name)
     if not p.exists():
         p = PAPER_ROOT / "scripts" / f"{name}.json"
     if not p.exists():
-        raise FileNotFoundError(f"script '{name}' not found (run: python -m motion_tokens plan, or give a .json path)")
+        raise FileNotFoundError(f"script '{name}' not found (run: python -m temlim plan, or give a .json path)")
     return json.loads(p.read_text(encoding="utf-8"))
 
 
 def cmd_take(a):
-    from motion_tokens import freeze
-    from motion_tokens.library import Library
-    from motion_tokens.session import MODES, Session
+    from temlim import freeze
+    from temlim.library import Library
+    from temlim.session import MODES, Session
     lib = Library()
     model = resolve_model(lib, a.model) if MODES[a.mode]["letters"] and not a.fresh_encoder else None
     src = "gloves" if a.replay is None else "replay"
@@ -82,9 +82,9 @@ def cmd_take(a):
     print(f"[take] mode {a.mode} ({MODES[a.mode]['title']}), model {model}, source {src}, MIDI {s.midi_mode}")
     print(f"[take] {MODES[a.mode]['help']}")
     if not s.freeze.get("as_frozen"):
-        print(f"[take] WARNING: method {s.freeze.get('id')} is not the frozen method {s.freeze.get('frozen_id')} (python -m motion_tokens freeze)")
+        print(f"[take] WARNING: method {s.freeze.get('id')} is not the frozen method {s.freeze.get('frozen_id')} (python -m temlim freeze)")
     if script is not None:
-        from motion_tokens.eval.protocol import cue_sheet
+        from temlim.eval.protocol import cue_sheet
         (s.folder / "script.json").write_text(json.dumps(script, indent=1), encoding="utf-8")
         print("\n" + cue_sheet(script) + "\n")
     s.start()
@@ -137,7 +137,7 @@ def cmd_take(a):
           f"stroke compute p50 {cm.get('p50', 0):.1f} ms p99 {cm.get('p99', 0):.1f} ms, MIDI {summ['midi']['counts']}")
     if summ.get('error'):
         raise RuntimeError(f"{summ['error']}; partial take preserved in {folder}")
-    from motion_tokens.eval.qc import print_check
+    from temlim.eval.qc import print_check
     print_check(folder)
     decision = a.decide
     if decision is None:
@@ -150,12 +150,12 @@ def cmd_take(a):
         if script is not None:
             _annotate(dest, a)
     else:
-        print(f"[take] discarded to {lib.discard(folder)} (restore with: python -m motion_tokens library restore <name>)")
+        print(f"[take] discarded to {lib.discard(folder)} (restore with: python -m temlim library restore <name>)")
 
 
 def _annotate(folder, a):
-    from motion_tokens.eval.protocol import AnnotationMismatch, annotate
-    from motion_tokens.eval.qc import print_check
+    from temlim.eval.protocol import AnnotationMismatch, annotate
+    from temlim.eval.qc import print_check
     try:
         st = annotate(folder, min_hold=getattr(a, "min_hold", None) or 1.0, skip_first=getattr(a, "skip_first", 0) or 0,
                       skip_last=getattr(a, "skip_last", 0) or 0, merged=getattr(a, "merged", None) or (),
@@ -171,7 +171,7 @@ def _annotate(folder, a):
 
 
 def cmd_annotate(a):
-    from motion_tokens.library import Library
+    from temlim.library import Library
     lib = Library()
     ok = _annotate(resolve_take(lib, a.name), a)
     if not ok:
@@ -179,8 +179,8 @@ def cmd_annotate(a):
 
 
 def cmd_check(a):
-    from motion_tokens.eval.qc import print_check
-    from motion_tokens.library import Library
+    from temlim.eval.qc import print_check
+    from temlim.library import Library
     lib = Library()
     names = a.names or [t["name"] for t in lib.takes()]
     for n in names:
@@ -189,9 +189,9 @@ def cmd_check(a):
 
 def cmd_plan(a):
     """Scripts (JSON + cue sheet) and the ordered command list for one recording session."""
-    from motion_tokens import freeze
-    from motion_tokens.eval.protocol import cue_sheet, make_script
-    from motion_tokens.paths import PAPER_ROOT
+    from temlim import freeze
+    from temlim.eval.protocol import cue_sheet, make_script
+    from temlim.paths import PAPER_ROOT
     words = {}
     for w in a.words:
         k, v = w.split("=")
@@ -204,7 +204,7 @@ def cmd_plan(a):
             ("PerformLearn", "adapt", {}, f"--mode adapt --model {a.model} --midi winmm"),
             ("TeachSaved", "teach (saved space)", {}, f"--mode teach --model {a.model} --midi winmm"),
             ("TeachFresh", "teach (fresh space)", dict(bootstrap_cycles=cycles, block_reps=0), "--mode teach --fresh-encoder --midi winmm")]
-    tt = "python -m motion_tokens"
+    tt = "python -m temlim"
     lines = [f"# Recording session plan (words {dict(words)}, seed {a.seed}, {a.takes} takes per mode)", "",
              "Every glove take starts with the firmware gyro calibration (automatic, no flag): put both gloves still on the table when "
              "`gyro calibration` prints, and wait for `gyro calibration ok`. A failed calibration aborts the take (no data): repeat the "
@@ -235,7 +235,7 @@ def cmd_plan(a):
 
 
 def cmd_freeze(a):
-    from motion_tokens import freeze
+    from temlim import freeze
     if a.write:
         fp = freeze.write(a.note or "")
         print(f"[freeze] written {freeze.MANIFEST}: method {fp['id']}")
@@ -256,8 +256,8 @@ def cmd_results(a, rest):
 
 
 def cmd_train(a):
-    from motion_tokens.library import Library
-    from motion_tokens.session import train_model
+    from temlim.library import Library
+    from temlim.session import train_model
     lib = Library()
     takes = [Path(t) if Path(t).exists() else lib.root / "takes" / t for t in (a.takes or [])]
     if a.labels:
@@ -275,7 +275,7 @@ def cmd_train(a):
 
 
 def cmd_library(a):
-    from motion_tokens.library import Library
+    from temlim.library import Library
     lib = Library()
     if a.action == "list":
         for t in lib.takes(a.where):
@@ -296,9 +296,9 @@ def cmd_library(a):
 
 
 def cmd_ble_test(a):
-    from motion_tokens.library import Library
-    from motion_tokens.live.ble import GloveLink
-    from motion_tokens.paths import PAPER_ROOT
+    from temlim.library import Library
+    from temlim.live.ble import GloveLink
+    from temlim.paths import PAPER_ROOT
     lib = Library()
     n = {0: 0, 1: 0}
     link = GloveLink(lambda h, t, x, host, late: n.__setitem__(h, n[h] + 1), rate_hz=a.rate, batch=a.batch,
@@ -327,8 +327,8 @@ def cmd_ble_test(a):
 
 
 def cmd_latency(a):
-    from motion_tokens.live.latency import analyze_wav
-    from motion_tokens.paths import PAPER_ROOT
+    from temlim.live.latency import analyze_wav
+    from temlim.paths import PAPER_ROOT
     r = analyze_wav(a.wav, a.min_gap)
     r.update(label=a.label, wav=str(a.wav), min_gap=a.min_gap)
     print(json.dumps({k: v for k, v in r.items() if k != "all_ms"}, indent=1))
@@ -337,11 +337,11 @@ def cmd_latency(a):
         out.mkdir(parents=True, exist_ok=True)
         f = out / f"{Path(a.wav).stem}{'_' + a.label if a.label else ''}.json"
         f.write_text(json.dumps(r, indent=1), encoding="utf-8")
-        print(f"[latency] saved {f} (read by: python -m motion_tokens results)")
+        print(f"[latency] saved {f} (read by: python -m temlim results)")
 
 
 def cmd_app(a):
-    from motion_tokens.ui.app import main as ui_main
+    from temlim.ui.app import main as ui_main
     ui_main()
 
 

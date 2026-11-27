@@ -12,7 +12,7 @@ Scripts behind the results and the label-free parameter choices of the paper. Ru
 | `prior_size.py` | size G of the GMM behind the prior covariance: held-out likelihood vs BIC | `results/development/prior_size/` |
 
 ```powershell
-python -m motion_tokens results                       # same as: python -B experiments/paper_results.py
+python -m temlim results                       # same as: python -B experiments/paper_results.py
 python -B experiments/paper_results.py --only latency live
 python -B experiments/paper_tables.py results/paper/results
 python -B experiments/paper_figures.py results/paper/results

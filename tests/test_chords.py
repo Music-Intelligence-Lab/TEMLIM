@@ -16,11 +16,11 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from motion_tokens.music.chords import BORROWED, SEVENTH, TRIAD, ChordSlot, slot_quality, slot_set, voice_slot  # noqa: E402
-from motion_tokens.music.engine import MusicEngine, MusicParams  # noqa: E402
-from motion_tokens.music.placement import place  # noqa: E402
-from motion_tokens.music.theory import Key, progression_quality, voice  # noqa: E402
-from motion_tokens.paths import RECORDINGS  # noqa: E402
+from temlim.music.chords import BORROWED, SEVENTH, TRIAD, ChordSlot, slot_quality, slot_set, voice_slot  # noqa: E402
+from temlim.music.engine import MusicEngine, MusicParams  # noqa: E402
+from temlim.music.placement import place  # noqa: E402
+from temlim.music.theory import Key, progression_quality, voice  # noqa: E402
+from temlim.paths import RECORDINGS  # noqa: E402
 
 P = MusicParams()
 
@@ -183,10 +183,10 @@ class Online(unittest.TestCase):
 @unittest.skipUnless(all((RECORDINGS / f"Live_{s}").exists() for s in ("P01", "T01", "T02")), "development recordings absent")
 class RealData(unittest.TestCase):
     def test_replay_sounds_the_chord_set_and_records_it(self):
-        from motion_tokens.eval.replay import run_item
-        from motion_tokens.library import Library
-        from motion_tokens.model.letters import LetterModel
-        from motion_tokens.session import Session, train_model
+        from temlim.eval.replay import run_item
+        from temlim.library import Library
+        from temlim.model.letters import LetterModel
+        from temlim.session import Session, train_model
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
             lib = Library(d)
             mp = train_model(lib, [], ["T01", "T02"], "m", log=lambda m: None)

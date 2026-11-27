@@ -1,4 +1,4 @@
-"""Acceptance check of one take, right after it was recorded (python -m motion_tokens check <take>).
+"""Acceptance check of one take, right after it was recorded (python -m temlim check <take>).
 
 It reads only the take folder. Each line is OK / WARN / FAIL with the number behind it, so the decision to keep,
 repeat or discard a take is made on the same criteria every time (the thresholds are part of the recording
@@ -34,7 +34,7 @@ def take_check(folder):
         f"{summ.get('duration_s', 0):.0f} s, {summ.get('strokes', 0)} strokes")
     fz = summ.get("freeze") or {}
     add("OK" if fz.get("as_frozen") else "WARN", f"method {fz.get('id')} " + ("= frozen method" if fz.get("as_frozen")
-        else f"differs from the frozen method {fz.get('frozen_id')} (run: python -m motion_tokens freeze)"))
+        else f"differs from the frozen method {fz.get('frozen_id')} (run: python -m temlim freeze)"))
     if summ.get("queue_drops", 0):
         add("FAIL", f"{summ['queue_drops']} samples dropped by the host queue")
     with np.load(folder / "ticks.npz") as z:
@@ -114,7 +114,7 @@ def take_check(folder):
         if rests:
             add("OK", f"rests between segments: min {min(rests):.1f} s, median {np.median(rests):.1f} s, max {max(rests):.1f} s")
     elif (folder / "script.json").exists():
-        add("WARN", "script present but no structure.json: run  python -m motion_tokens annotate <take>"
+        add("WARN", "script present but no structure.json: run  python -m temlim annotate <take>"
             + ("  (the last attempt failed: see structure_failed.json)" if (folder / "structure_failed.json").exists() else ""))
     else:
         add("WARN", "no script: this take has no ground truth and enters only latency / link statistics")

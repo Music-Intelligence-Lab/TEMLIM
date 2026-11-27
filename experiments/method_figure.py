@@ -38,14 +38,14 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 from matplotlib.patches import Ellipse, FancyArrowPatch, FancyBboxPatch, Rectangle  # noqa: E402
 
-from motion_tokens.data.structure import stroke_aligned_occurrences  # noqa: E402
-from motion_tokens.eval.metrics import letter_name  # noqa: E402
-from motion_tokens.eval.timing import item_grid  # noqa: E402
-from motion_tokens.library import Library  # noqa: E402
-from motion_tokens.model.letters import LetterModel  # noqa: E402
-from motion_tokens.music.engine import MusicParams  # noqa: E402
-from motion_tokens.paths import PAPER_ROOT  # noqa: E402
-from motion_tokens.signal.strokes import StrokeSegmenter, combined_speed  # noqa: E402
+from temlim.data.structure import stroke_aligned_occurrences  # noqa: E402
+from temlim.eval.metrics import letter_name  # noqa: E402
+from temlim.eval.timing import item_grid  # noqa: E402
+from temlim.library import Library  # noqa: E402
+from temlim.model.letters import LetterModel  # noqa: E402
+from temlim.music.engine import MusicParams  # noqa: E402
+from temlim.paths import PAPER_ROOT  # noqa: E402
+from temlim.signal.strokes import StrokeSegmenter, combined_speed  # noqa: E402
 
 # Times-compatible text (newtx in the paper), saved as outlines so it looks the same in any editor
 plt.rcParams.update({"font.family": "STIXGeneral", "mathtext.fontset": "stix", "svg.fonttype": "path",

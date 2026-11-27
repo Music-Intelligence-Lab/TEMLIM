@@ -18,12 +18,12 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from motion_tokens import freeze  # noqa: E402
-from motion_tokens.eval import protocol  # noqa: E402
-from motion_tokens.eval.metrics import cross_nn, online_nn, reliability, token_scores  # noqa: E402
-from motion_tokens.live.latency import stage_samples, stage_summary  # noqa: E402
-from motion_tokens.paths import OUT_ROOT, RECORDINGS  # noqa: E402
-from motion_tokens.signal.strokes import StrokeParams, StrokeSegmenter  # noqa: E402
+from temlim import freeze  # noqa: E402
+from temlim.eval import protocol  # noqa: E402
+from temlim.eval.metrics import cross_nn, online_nn, reliability, token_scores  # noqa: E402
+from temlim.live.latency import stage_samples, stage_summary  # noqa: E402
+from temlim.paths import OUT_ROOT, RECORDINGS  # noqa: E402
+from temlim.signal.strokes import StrokeParams, StrokeSegmenter  # noqa: E402
 
 REFERENCE = OUT_ROOT / "reference"
 HAVE_REAL = (RECORDINGS / "Live_P01").exists()
@@ -96,14 +96,14 @@ class SegmenterRules(unittest.TestCase):
 
 class ModelFiles(unittest.TestCase):
     def _model(self):
-        from motion_tokens.model.letters import LetterModel
+        from temlim.model.letters import LetterModel
         rng = np.random.default_rng(1)
         centres = rng.normal(0, 3, (4, 256))
         T = np.concatenate([centres[k] + rng.normal(0, 0.4, (30, 256)) for k in range(4)])
         return LetterModel().fit([dict(T=T)]), T
 
     def test_training_is_deterministic_for_a_seed(self):
-        from motion_tokens.model.letters import LetterModel
+        from temlim.model.letters import LetterModel
         _, T = self._model()
         a = LetterModel().fit([dict(T=T)], seed=3)
         b = LetterModel().fit([dict(T=T)], seed=3)
@@ -159,7 +159,7 @@ class Protocol(unittest.TestCase):
         (Path(d) / "script.json").write_text(json.dumps(script), encoding="utf-8")
 
     def test_annotation_measures_spaced_occurrences_and_estimates_continuous_ones(self):
-        from motion_tokens.data.structure import load_structure
+        from temlim.data.structure import load_structure
         script = protocol.make_script("T", self.WORDS, 1, block_reps=2, mixed_spaced=6, mixed_continuous=6)
         with tempfile.TemporaryDirectory() as d:
             self._take(d, script)
@@ -212,7 +212,7 @@ class Evaluation(unittest.TestCase):
         self.assertEqual(stage_summary(S)["decision"]["n"], 2)
 
     def test_token_and_sequence_metrics(self):
-        from motion_tokens.data.structure import Occurrence
+        from temlim.data.structure import Occurrence
         occ, times, lab = [], [], []
         for k in range(12):
             w = "ABC"[k % 3]
@@ -224,7 +224,7 @@ class Evaluation(unittest.TestCase):
         tk = token_scores(np.array(times), np.array(lab), occ)
         self.assertAlmostEqual(tk["position_ami"], 1.0, places=6)
         self.assertAlmostEqual(tk["position_coverage"], 1.0)
-        from motion_tokens.eval.metrics import evaluate
+        from temlim.eval.metrics import evaluate
         ev = evaluate(np.array(times), np.array(lab), occ, shuffles=100)
         self.assertEqual(ev["nn_mixed"], 1.0)
         self.assertEqual(ev["ler"], 0.0)
@@ -238,8 +238,8 @@ class Evaluation(unittest.TestCase):
         self.assertAlmostEqual(r["ece"], 0.1, places=6)
 
     def test_music_metrics_on_a_constructed_run(self):
-        from motion_tokens.data.structure import Occurrence
-        from motion_tokens.eval.music_metrics import music_metrics
+        from temlim.data.structure import Occurrence
+        from temlim.eval.music_metrics import music_metrics
         chords, t = [], 0.0
         occ = []
         for k in range(8):
@@ -263,8 +263,8 @@ class Evaluation(unittest.TestCase):
 @unittest.skipUnless(HAVE_REAL, "development recordings absent")
 class RealData(unittest.TestCase):
     def test_live_engine_and_offline_path_give_the_same_strokes(self):
-        from motion_tokens.eval.replay import run_item
-        from motion_tokens.pipeline import session_strokes
+        from temlim.eval.replay import run_item
+        from temlim.pipeline import session_strokes
         off = session_strokes("P01", cache=False)
         live = run_item("P01", None, "record")
         n = len(live["times"])
@@ -274,8 +274,8 @@ class RealData(unittest.TestCase):
         self.assertLessEqual(np.max(live["times"][:, 1] - live["times"][:, 0]), StrokeParams().max_dur + 1e-6)
 
     def test_every_mode_writes_the_complete_take_log(self):
-        from motion_tokens.library import Library
-        from motion_tokens.session import Session, train_model
+        from temlim.library import Library
+        from temlim.session import Session, train_model
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
             lib = Library(d)
             mp = train_model(lib, [], ["T01", "T02"], "t", log=lambda m: None)
@@ -304,8 +304,8 @@ class RealData(unittest.TestCase):
         ref = REFERENCE / "P01_perform.npz"
         if not ref.exists():
             self.skipTest("no stored reference (run with --write-reference)")
-        from motion_tokens.eval.replay import run_item
-        from motion_tokens.model.letters import LetterModel
+        from temlim.eval.replay import run_item
+        from temlim.model.letters import LetterModel
         run = run_item("P01", LetterModel.load(REFERENCE / "P01_model.npz"), "perform")
         with np.load(ref) as z:
             np.testing.assert_array_equal(run["raw"], z["raw"])
@@ -322,8 +322,8 @@ class RealData(unittest.TestCase):
 
 
 def write_reference():
-    from motion_tokens.eval.replay import item_strokes, run_item
-    from motion_tokens.model.letters import LetterModel
+    from temlim.eval.replay import item_strokes, run_item
+    from temlim.model.letters import LetterModel
     REFERENCE.mkdir(parents=True, exist_ok=True)
     if (REFERENCE / "P01_perform.npz").exists():
         raise SystemExit(f"{REFERENCE} already holds a reference; it is written once")
