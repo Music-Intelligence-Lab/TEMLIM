@@ -77,8 +77,11 @@ class Session:
         if not MODES[mode]['music']:
             self.midi_mode = 'offline'  # Recording to external music must not require a MIDI port.
         try:
-            self.sched = MidiScheduler(self.midi_mode, to_wall=self._to_wall, port=port,
-                                       realtime=self.midi_mode != "offline")
+            sched_cls = MidiScheduler
+            if self.midi_mode == "coremidi":           # macOS: same scheduler, CoreMIDI virtual source "TEMLIM"
+                from .music.midi_mac import MidiScheduler as sched_cls
+            self.sched = sched_cls(self.midi_mode, to_wall=self._to_wall, port=port,
+                                   realtime=self.midi_mode != "offline")
         except Exception as exc:
             self.take.close(dict(error=f'MIDI initialization failed: {exc}', strokes=0))
             raise

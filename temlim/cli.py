@@ -1,6 +1,7 @@
 """TEMLIM command line (run from the repository root).
 
   python -m temlim app                         performer app
+  python -m temlim demo --mode perform --midi winmm      live dashboard (both hands, tokens, chords, rest lanes)
   python -m temlim take --mode perform         a take from the terminal (gloves)
   python -m temlim take --mode teach --replay <take> --speed 1 --midi winmm
   python -m temlim train --kept --name my_model
@@ -14,7 +15,8 @@ Recording protocol (docs/recording_protocol.md):
   ... check <take>                acceptance check of a take
   ... annotate <take>             ground truth from the script and the rests of the take
   ... results                     all tables and figures (experiments/paper_results.py)
-Modes: record | teach | perform | adapt  (see temlim/session.py). MIDI: dry-run (default) or winmm (loopMIDI).
+Modes: record | teach | perform | adapt  (see temlim/session.py). MIDI: dry-run (default), winmm (Windows, loopMIDI)
+or coremidi (macOS, virtual source TEMLIM).
 """
 import argparse
 import json
@@ -345,10 +347,45 @@ def cmd_app(a):
     ui_main()
 
 
+def cmd_demo(a):
+    from temlim.library import Library
+    from temlim.session import MODES
+    lib = Library()
+    a.model_path = resolve_model(lib, a.model) if MODES[a.mode]["letters"] and not a.fresh_encoder else None
+    if a.replay is not None and not Path(a.replay).is_dir():
+        try:
+            a.replay = str(resolve_take(lib, a.replay))
+        except FileNotFoundError:
+            pass                                   # a development recording name (data/recordings), e.g. P01
+    if a.replay is not None and a.speed <= 0:
+        raise SystemExit("demo: --speed must be > 0 (the dashboard shows the take as it is played)")
+    from temlim.ui.demo import main as demo_main
+    raise SystemExit(demo_main(a))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("app").set_defaults(fn=cmd_app)
+    dm = sub.add_parser("demo", help="live dashboard: both hands, segmentation, tokens, chords, rest and control lanes")
+    dm.add_argument("--mode", choices=["record", "teach", "perform", "adapt"], default="perform")
+    dm.add_argument("--model", default="trained", help="library model name or .npz path")
+    dm.add_argument("--fresh-encoder", action="store_true", help="teach: fit the movement space from the initial strokes")
+    dm.add_argument("--replay", default=None, help="take folder / take name / development recording instead of the gloves")
+    dm.add_argument("--speed", type=float, default=1.0, help="replay speed (1 = real time)")
+    dm.add_argument("--loop", action="store_true", help="replay: start the take again when it ends")
+    dm.add_argument("--midi", choices=["dry-run", "winmm", "coremidi"], default="dry-run",
+                    help="winmm: Windows (loopMIDI); coremidi: macOS (virtual source TEMLIM)")
+    dm.add_argument("--label", default="demo")
+    dm.add_argument("--window", type=float, default=12.0, help="visible time window (s)")
+    dm.add_argument("--fps", type=float, default=30.0)
+    dm.add_argument("--light", action="store_true", help="light theme (default dark)")
+    dm.add_argument("--fullscreen", action="store_true")
+    dm.add_argument("--no-gyro-calibration", action="store_true", help="gloves: skip the firmware gyro calibration")
+    dm.add_argument("--discard", action="store_true", help="move each finished take to the trash (default: library inbox)")
+    dm.add_argument("--seconds", type=float, default=None, help="close after this many seconds (testing)")
+    dm.add_argument("--screenshot", default=None, help="save a screenshot of the window before closing (testing)")
+    dm.set_defaults(fn=cmd_demo)
     t = sub.add_parser("take")
     t.add_argument("--mode", choices=["record", "teach", "perform", "adapt"], required=True)
     t.add_argument("--model", default=None, help="library model name or .npz path (default: 'factory', else the first model)")
@@ -356,7 +393,8 @@ def main():
     t.add_argument('--bootstrap-strokes', type=int, default=None, help='fresh encoder: initial training strokes (default 96)')
     t.add_argument("--replay", default=None, help="development recording (e.g. P01) or take folder instead of the gloves")
     t.add_argument("--speed", type=float, default=1.0, help="replay speed (1 = real time, 0 = as fast as possible)")
-    t.add_argument("--midi", choices=["dry-run", "winmm"], default="dry-run")
+    t.add_argument("--midi", choices=["dry-run", "winmm", "coremidi"], default="dry-run",
+                    help="winmm: Windows (loopMIDI); coremidi: macOS (virtual source TEMLIM)")
     t.add_argument("--script", default=None, help="script name from 'plan' (e.g. Perform_1) or a script .json: shown before "
                                                   "the take, stored with it, and used for the ground truth when the take is kept")
     t.add_argument("--label", default="")

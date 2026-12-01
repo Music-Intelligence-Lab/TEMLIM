@@ -59,7 +59,8 @@ pip install -r requirements.txt
 
 Run every command from the repository root (or install it in place with `pip install -e .[all]`, which adds the
 `temlim` command). Tested with Python 3.14 on Windows 11. MIDI output to a DAW uses the Windows multimedia
-API and a virtual port (loopMIDI); on other systems use `--midi dry-run`, which logs the MIDI messages and writes
+API and a virtual port (loopMIDI); on macOS `--midi coremidi` creates a virtual MIDI source named `TEMLIM` that
+the DAW lists as an input (`temlim/music/midi_mac.py`); elsewhere use `--midi dry-run`, which logs the MIDI messages and writes
 `music.mid` for every take.
 
 ## Quick start
@@ -75,6 +76,16 @@ Performer application:
 
 ```powershell
 python -m temlim app
+```
+
+Live dashboard for demonstrations: both hands' filtered channels side by side on fixed axes, the segmentation, the
+tokens as they are decided, the chord lane with the key, the rest lane (cadence, modulation, release, home) and the
+control lanes, plus the token space, the progression and the vocabulary. The take runs in its own process, so the
+drawing never delays the MIDI. Space stops a take or starts a new one, F11 toggles full screen:
+
+```powershell
+python -m temlim demo --mode perform --model trained --midi winmm
+python -m temlim demo --mode adapt --model trained --replay 20261117-200153-493902_perform_Perform_2 --loop
 ```
 
 From the terminal with the gloves and sound through loopMIDI:
