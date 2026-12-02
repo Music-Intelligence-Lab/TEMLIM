@@ -19,9 +19,9 @@ MIDI = {"win": "winmm", "mac": "coremidi"}[PLATFORM]
 ARGS = ["demo", "--mode", "adapt", "--model", "trained", "--midi", MIDI]
 
 # replay of a recorded take instead of the gloves:
-# ARGS = ["demo", "--mode", "adapt", "--model", "trained",
-#        "--replay", "20261117-200153-493902_perform_Perform_2",
-#        "--midi", MIDI, "--loop", "--discard"]
+#ARGS = ["demo", "--mode", "adapt", "--model", "trained",
+#       "--replay", "20261117-200153-493902_perform_Perform_2",
+#       "--midi", MIDI, "--loop", "--discard"]
 
 if __name__ == "__main__":          # required: the take runs in a spawned process that re-imports this file
     from temlim.cli import main
