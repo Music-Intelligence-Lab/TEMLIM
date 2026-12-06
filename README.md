@@ -1,31 +1,48 @@
 # TEMLIM
 
-**Unsupervised Discovery of Movement Vocabulary for Live Movement-to-Music Interaction**
+**Movement Tokenization and Structure-Preserving Harmonic Mapping for Embodied Digital Musical Interfaces**
 
-TEMLIM turns unlabeled wearable sensor data into discrete motion tokens (letters) during a performance and
-uses them to steer harmony in real time. A causal segmenter cuts the sensor stream into strokes, an online
-Dirichlet-process Gaussian mixture (DP-GMM) assigns each stroke a token without labels or a preset vocabulary size,
-and a music response policy maps tokens, finger closure and stillness to MIDI. The same engine runs live with
-two sensor gloves and offline on recorded takes.
+TEMLIM (Tokens of Embodied Motion for LIve Music) is a real-time system that learns a movement vocabulary from
+unlabeled wearable sensor data and maps it to music in a structure-preserving manner. A causal segmenter divides the
+continuous movement into strokes, each stroke is projected by PCA and assigned a discrete motion token by an online
+Dirichlet-process Gaussian mixture (DP-GMM), and each token is mapped to a chord by matching the graph of token
+transitions to the graph of chord progressions: frequent transitions between tokens become strong chord progressions
+and distinct tokens keep distinct chords. The vocabulary can be trained on earlier recordings and frozen, adapted
+during the performance, or built from nothing during the performance. The same engine runs live with two sensor
+gloves and offline on recorded takes. Tokens are called *letters* in the code.
 
-This repository contains the complete method, the performer application, the evaluation protocol and the scripts
-that produce the results of the paper, with the recordings they are computed from.
+The case study is tutting, a dance style that organizes forearm and finger movement into angular poses and sharp
+stops. The method only assumes movement that alternates between sub-movements and stops; other sensors and body parts
+can be used by redefining the movement speed used for segmentation.
+
+This repository contains the method, the performer application, the evaluation protocol and the scripts behind the
+results of the paper, with the recordings they are computed from.
 
 ![System overview](docs/figures/overview.png)
 
-*Sensor glove stream → combined speed and strokes → stroke descriptor → PCA embedding → DP-GMM tokens → token
-posterior → token → chord → MIDI. Numbers in parentheses are the equations of the paper.*
+*The glove data is segmented into strokes, each stroke is embedded and assigned a motion token by an online DP-GMM,
+and the token is mapped to a chord. The images are taken from a 5 s excerpt of an evaluation performance. Equation
+numbers refer to the paper.*
 
 ## Results
 
-On 12 held-out tutting performances (4 workflows, 5 seeds; `python -m temlim results`):
+One performer composed three tutting sequences (A, B, C: 8, 7 and 10 sub-movements) and recorded 15 performances
+(55 min, about 4,300 strokes): three in Record mode for training and twelve, in the four performance modes, for
+evaluation. The sequence labels are never given to the model and only score its output. Each evaluation performance
+is replayed from its sensor log through the real-time engine (five seeds).
 
-| | Result |
+| Question | Result |
 |---|---|
-| Sequence retrieval from token strings (1-NN) | 0.90–0.92 across workflows (chance 0.28–0.31) |
-| Sequence retrieval from chord strings (1-NN) | 0.88–0.92 (chance 0.28–0.31) |
-| Root-motion quality $Q$ | 0.72–0.75 (random placement of the same tokens: 0.55–0.59) |
-| Chord latency after the stroke ends (median) | 97 ms: 80 ms segmentation decision, 17 ms host processing |
+| Same movements, same tokens? Sequences separated by rests, nearest neighbour under the normalized edit distance (Perform) | 0.97 (stroke count only 0.64, duration only 0.52, chance ≈ 0.3); 0.94 when each occurrence is compared only to earlier ones |
+| Continuous dancing (no rests): order of the sequences decoded from the tokens with templates from other performances | 0.93 ± 0.04 over 12 performances (permuted template labels 0.46) |
+| Vocabulary built during the performance | Teach and Teach (fresh space) as accurate as the trained vocabulary (0.96–1.00), with fewer tokens (17.5 and 8.5 vs 22.9) |
+| New material: one sequence withheld from training, Perform + learn | about a third of the withheld sequence's strokes get new tokens (2 % for known sequences); tokens of known sequences stay mostly unchanged (AMI 0.84–0.93) |
+| Chord assignment | chords keep 0.90 of the token entropy; mean progression score 0.77 vs 0.56 for a random assignment; each term of the objective is needed (ablation) |
+| Latency | chord 97 ms (median) after the end of a stroke: 80 ms segmentation decision, 17 ms transport and computation; accents and continuous controllers 14 ms |
+
+Limitations: one performer (one of the authors), one dance style, one day, and the same three sequences in training
+and evaluation; segmentation parameters and chord weights were set by hand. The accuracies should be read as an
+upper bound. We did not study how performers or listeners experience the instrument.
 
 ## Contents
 
@@ -39,7 +56,7 @@ TEMLIM/
 │   ├── data/                 recording loader, ground-truth occurrences
 │   ├── eval/                 recording protocol, take checks, replays, letter and music metrics
 │   ├── ui/                   performer application (PyQt6)
-│   ├── session.py            one take in one workflow, offline training
+│   ├── session.py            one take in one mode, offline training
 │   ├── library.py            takes and models
 │   ├── freeze.py             method fingerprint
 │   └── cli.py                command line (python -m temlim)
@@ -102,17 +119,20 @@ python -m temlim take --mode teach --fresh-encoder --midi winmm
 After each take the performer keeps or discards it; kept takes can train new models
 (`python -m temlim library list | models | keep | discard | restore`).
 
-## Workflows
+## Performance modes
 
-| Workflow | `--mode` | Vocabulary |
-|---|---|---|
-| Record | `record` | none; the system stays silent and logs the sensors (training material) |
-| Perform | `perform` | trained letters, assignment only |
-| Perform + learn | `adapt` | trained letters that keep learning: new letters can be born, letters refine |
-| Teach, saved space | `teach --model <m>` | the trained movement space with an empty vocabulary |
-| Teach, fresh space | `teach --fresh-encoder` | no model: silent for the first 96 strokes, then a movement space and an initial vocabulary are fitted on them, then as Perform + learn |
+The performer chooses how much of the model is fixed before the performance. The *movement space* is the descriptor
+scaling, the PCA projection and the prior covariance; the *vocabulary* is the set of tokens defined in that space.
 
-All workflows share the segmenter, the assignment rule and the response policy.
+| Mode | `--mode` | Movement space | Initial vocabulary | During the performance |
+|---|---|---|---|---|
+| Record | `record` | – | – | silent, logs the sensors (training material) |
+| Perform | `perform` | trained | trained | frozen |
+| Perform + learn | `adapt` | trained | trained | updated and extended |
+| Teach | `teach --model <m>` | trained | empty | created and updated |
+| Teach (fresh space) | `teach --fresh-encoder` | fitted on the first 96 strokes (silent until then) | fitted with it | updated and extended |
+
+All modes share the segmenter, the assignment rule and the musical mapping.
 
 ## Method
 
@@ -141,16 +161,20 @@ space. A new letter stays tentative until a second stroke joins it within 40 str
 vocabulary holds at most 36 letters. The confidence of a stroke is its letter's posterior probability at a temperature
 fitted without labels on mined repetition pairs. (`temlim/model/`)
 
-**Chord lane.** A confirmed token sounds a chord on a pad (channel 1) and a bass (channel 2). In a major key the
-chord set holds the six diatonic triads, their diatonic sevenths (Imaj7, ii7, iii7, IVmaj7, V7, vi7) and five triads
-borrowed from the parallel minor (♭III, iv, v, ♭VI, ♭VII); slots are defined relative to the key and follow it through
-modulations (`temlim/music/chords.py`). Trained letters are placed by maximizing
+**Mapping tokens to chords.** The assignment is treated as inexact graph matching: the tokens and the transitions
+between them, counted on the training recordings, form one weighted graph, the chords and their progressions form a
+second one, and the assignment should preserve the structure of the first in the second. A confirmed token sounds a
+chord on a pad (channel 1) and a bass (channel 2). In a major key the chord set $\mathcal{C}$ holds 17 chords: the six
+diatonic triads, their diatonic sevenths (Imaj7, ii7, iii7, IVmaj7, V7, vi7) and five triads borrowed from the
+parallel minor (♭III, iv, v, ♭VI, ♭VII); they are defined relative to the key and follow it through modulations
+(`temlim/music/chords.py`). Trained tokens are assigned chords by maximizing
 
-$$J(\sigma)=H(\sigma)-U(\sigma)+C(\sigma),$$
+$$J(\sigma)=H(\sigma)-U(\sigma)+V(\sigma),\qquad H(\sigma)=\beta\sum_{a\neq b}n_{ab}\,Q\big(\sigma(a),\sigma(b)\big),$$
 
-where H rewards strong progressions between letters that follow each other in the training recordings, U penalizes
-crowding of letters on the same chord, and C is a prior that gives seventh and borrowed chords only to letters with
-enough strokes (β = 4, λ = 0.15, ρ_max = 0.5, e_min = 8 strokes; `temlim/music/placement.py`). A letter born
+where $n_{ab}$ counts how often a stroke of token $b$ directly follows one of token $a$ and $Q$ scores the root motion
+(highest for the descending fifth, the descending third and the ascending second). $U$ penalizes many strokes sharing a
+few chords, and $V$ is a prior that gives seventh and borrowed chords only to tokens with enough strokes (β = 4,
+λ = 0.15, ρ_max = 0.5, e_min = 8 strokes; `temlim/music/placement.py`). A letter born
 during a take is placed once, at its first full sounding, from the chord before it and its observed transitions to
 placed letters. Placements never change, so a repeated sequence returns as the same progression. Finger closure at the
 end of the stroke selects root position, first or second inversion (6/5 and 4/3 for sevenths) at the tertiles of the
@@ -186,8 +210,13 @@ python -m temlim results
 ```
 
 trains the letter model on the three Record takes in `data/library/takes/`, replays the twelve scored takes through
-the real-time engine in the four workflows (five seeds; one run for Teach on a fresh space) and writes `results/paper/results/` with `results.json`, the tables, the figures and `REPORT.md`. Every take,
+the real-time engine in the four modes (five seeds; one run for Teach on a fresh space) and writes `results/paper/results/` with `results.json`, the tables, the figures and `REPORT.md`. Every take,
 model and result carries the method fingerprint of `FREEZE.json` (`python -m temlim freeze`).
+
+This pass computes the token metrics per mode, the stroke-count and duration baselines, seed stability and the
+latency. The scripts for the continuous-dancing decoding, the comparison with other tokenizers (k-means, batch
+variational mixture, DTW), the withheld-sequence experiment and the ablation of the chord assignment are not yet in
+this repository.
 
 ## Sensor gloves
 
@@ -210,7 +239,7 @@ The tests need neither gloves nor a MIDI device; the real-data tests run when th
 
 ```bibtex
 @inproceedings{temlim,
-  title  = {TEMLIM: Unsupervised Discovery of Motion Vocabularies for Live Harmonic Interaction},
+  title  = {Movement Tokenization and Structure-Preserving Harmonic Mapping for Embodied Digital Musical Interfaces},
   author = {Anonymous authors},
   year   = {2026},
   note   = {Under review}

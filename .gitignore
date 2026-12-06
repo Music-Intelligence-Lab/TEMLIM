@@ -5,6 +5,9 @@ build/
 dist/
 .venv/
 
+# personal files (paper sources, talks, Live sets) stay out of the repository
+Local/
+
 # recordings, takes, models and every derived output stay local
 data/recordings/
 data/library/inbox/
