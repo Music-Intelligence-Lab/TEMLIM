@@ -214,9 +214,14 @@ the real-time engine in the four modes (five seeds; one run for Teach on a fresh
 model and result carries the method fingerprint of `FREEZE.json` (`python -m temlim freeze`).
 
 This pass computes the token metrics per mode, the stroke-count and duration baselines, seed stability and the
-latency. The scripts for the continuous-dancing decoding, the comparison with other tokenizers (k-means, batch
-variational mixture, DTW), the withheld-sequence experiment and the ablation of the chord assignment are not yet in
-this repository.
+latency. The continuous-dancing decoding, the comparison with other tokenizers (k-means, batch variational mixture,
+DTW), the withheld-sequence experiment, the ablation of the chord assignment and the two data figures of the
+manuscript are in [experiments/clip27/](experiments/clip27/README.md). They read the replays stored by the pass
+above, and the README of that folder lists the script behind each figure, table and number of the manuscript:
+
+```powershell
+python -B experiments/clip27/make_figures.py     # Figs. 3 and 4 of the manuscript, in a few seconds
+```
 
 ## Sensor gloves
 
