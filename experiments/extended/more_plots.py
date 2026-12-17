@@ -11,8 +11,8 @@ Conventions: LNCS text width (122 mm); vector PDF (Type 42 fonts) + 300 dpi PNG;
 marker per mode everywhere (colour-blind-checked order, shape as the second encoding, a legend on every figure
 with more than one series); solid hairline grid; no message inside the plot (figures/captions.md carries it, with
 n and the meaning of every interval); every axis has its unit; the numbers behind each figure are written to
-figures/data/<figure>.csv.
-Regenerate without recomputing:  python -B experiments/plot_results.py <results folder> [item]
+<results folder>/figures/data/<figure>.csv. PDF and PNG figures are written directly to the repository's results/.
+Regenerate without recomputing:  python -B experiments/extended/more_plots.py <results folder> [item]
 """
 import argparse
 import csv
@@ -24,7 +24,9 @@ import warnings
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "experiments"))
 warnings.filterwarnings("ignore")
 import matplotlib  # noqa: E402
 
@@ -94,8 +96,10 @@ def mode_legend(fig, modes, line=True, **kw):
 def save(fig, out, name, header=None, rows=None):
     fdir = out / "figures"
     (fdir / "data").mkdir(parents=True, exist_ok=True)
-    fig.savefig(fdir / f"{name}.pdf")
-    fig.savefig(fdir / f"{name}.png")
+    figure_dir = ROOT / "results"
+    figure_dir.mkdir(parents=True, exist_ok=True)
+    fig.savefig(figure_dir / f"{name}.pdf")
+    fig.savefig(figure_dir / f"{name}.png")
     plt.close(fig)
     if header:
         with open(fdir / "data" / f"{name}.csv", "w", newline="", encoding="utf-8") as f:
@@ -788,7 +792,7 @@ def only_fig1(out, item=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Generate figures from a results folder.")
-    default_results = Path(__file__).resolve().parents[1] / "results" / "evaluation" / "results"
+    default_results = ROOT / "results" / "evaluation" / "results"
     parser.add_argument(
         "results", nargs="?", type=Path, default=default_results,
         help="folder containing results.json (default: %(default)s)")

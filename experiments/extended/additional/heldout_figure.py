@@ -18,7 +18,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Patch, Rectangle  # noqa: E402
 
-import plot_results as PF  # noqa: E402  (sets the shared rcParams)
+import more_plots as PF  # noqa: E402  (sets the shared rcParams)
 
 OUT = CD.OUT / "figures"
 OUT.mkdir(parents=True, exist_ok=True)

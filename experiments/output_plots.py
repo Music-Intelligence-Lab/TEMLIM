@@ -1,14 +1,14 @@
 """Generate selected figures from stored results.
 
-  excerpt.pdf       movement-to-music example rendered by experiments/plot_results.py (fig_pipeline)
-  separability.pdf  three occurrences per sequence, their distance matrix, and within/between distances across
+  excerpt.pdf       movement-to-music example rendered by experiments/extended/more_plots.py (fig_pipeline)
+  separability.pdf  four occurrences per sequence, their distance matrix, and within/between distances across
                     performances with measured boundaries
 
 By default, the figures use the checked-in replays in reproducibility/replays. Nothing is re-run.
 
 Run from the repository root:
-  python -B experiments/extended/make_figures.py [excerpt] [separability]
-  python -B experiments/extended/make_figures.py --results-dir results/evaluation/results
+  python -B experiments/output_plots.py [excerpt] [separability]
+  python -B experiments/output_plots.py --results-dir results/evaluation/results
 """
 import argparse
 import json
@@ -17,9 +17,10 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+EXPERIMENTS = Path(__file__).resolve().parent
+sys.path.insert(0, str(EXPERIMENTS / "extended"))
 import continuous_decode as CD  # noqa: E402  (paths and helpers; also puts the repository root on sys.path)
-sys.path.insert(0, str(CD.ROOT / "experiments"))
+sys.path.insert(0, str(EXPERIMENTS))
 
 import matplotlib  # noqa: E402
 matplotlib.use("Agg")
@@ -27,10 +28,10 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.axes import Axes  # noqa: E402
 from matplotlib.patches import Patch, Rectangle  # noqa: E402
 
-import plot_results as PF  # noqa: E402  (sets the shared rcParams)
+import more_plots as PF  # noqa: E402  (sets the shared rcParams)
 
 RESULTS = CD.ROOT / "reproducibility" / "replays"
-OUT = CD.OUT / "figures"
+OUT = CD.ROOT / "results"
 OUT.mkdir(parents=True, exist_ok=True)
 INK, MUTED = PF.INK, PF.MUTED
 

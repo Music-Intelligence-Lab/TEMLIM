@@ -642,7 +642,8 @@ def main():
     from summarize_results import write_tables
     write_tables(res, out)
     if not a.no_figures:
-        from plot_results import make_all
+        sys.path.insert(0, str(Path(__file__).resolve().parent / "extended"))
+        from more_plots import make_all
         make_all(out, ds["items"])
     print(f"[done] {out}", flush=True)
 

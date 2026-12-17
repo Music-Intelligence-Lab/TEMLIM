@@ -32,18 +32,15 @@ include sections with rests between occurrences and sections where the sequences
 
 The system combines kinematic segmentation, PCA and a Dirichlet-process mixture in a causal pipeline where movement
 tokens are learned without labels and the vocabulary can grow. It maps tokens to chords with a structure-preserving
-assignment that matches token-transition and chord-progression graphs.
+assignment that matches token-transition and chord-progression graphs. In evaluation, tokens identified choreographed
+sequences with 97% accuracy and recovered their order during continuous dancing with 93% accuracy.
 
 ## Limitations
 
-All recordings come from one performer, one dance style and one day, and the training and evaluation sets share the
-same three sequences. Segmentation parameters and chord-assignment weights were set by hand on development recordings
-of the same style. The 97% accuracy is an upper bound; performance may be lower for other performers, styles or
-choreographies, and the performer's prior knowledge may affect results. New material was tested only by withholding
-one sequence. Batch clustering was slightly more accurate than the online mixture, whose advantage is that its
-vocabulary can grow. Segmentation assumes stops or clear speed changes, which may not hold in more continuous dance.
-Latency measurements end at MIDI output and exclude audio output. Performer experience, including learning which
-movement triggers which chord, was not studied.
+All recordings come from one performer, one dance style and one day, and the training and Evaluation involved one performer and one style; training and evaluation shared the same three sequences, and
+parameters were hand-set. Thus, the 97% accuracy is an upper bound; new material was tested by withholding only one
+sequence. Segmentation assumes stops or clear speed changes, latency excludes audio output, and performer experience
+was not studied.
 
 ## Repository layout
 
@@ -114,18 +111,20 @@ Recompute the analysis from the kept, annotated recordings:
 ```powershell
 python -m temlim results
 python -B experiments/summarize_results.py results/evaluation/results
-python -B experiments/plot_results.py results/evaluation/results
+python -B experiments/extended/more_plots.py results/evaluation/results
 ```
 
-The command replays the recordings through the engine and writes generated outputs under the ignored `results/`
-directory. To regenerate the selected figures from the included stored replays without retraining:
+The evaluation command stores metrics and replay data under `results/evaluation/results/`; generated plots are written
+directly under `results/`. To regenerate the four selected figure files from the included stored replays without
+retraining:
 
 ```powershell
-python -B experiments/extended/make_figures.py
+python -B experiments/output_plots.py
 ```
 
 See [reproducibility/README.md](reproducibility/README.md) for the stored inputs and
-[experiments/README.md](experiments/README.md) for the analysis workflow.
+[experiments/README.md](experiments/README.md) for the analysis workflow. The four generated files are
+`results/excerpt.pdf`, `results/excerpt.png`, `results/separability.pdf` and `results/separability.png`.
 
 ## License
 

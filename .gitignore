@@ -8,9 +8,10 @@ dist/
 # private working files and local hardware configuration stay out of the repository
 Local/
 
-# recordings, takes, models and every derived output stay local
+# recordings, takes and local hardware data stay out of version control
 data/recordings/
 data/library/inbox/
 data/library/trash/
 data/library/ble_cache.json
-results/
+
+# results/ stays visible so selected generated figures can be added deliberately.

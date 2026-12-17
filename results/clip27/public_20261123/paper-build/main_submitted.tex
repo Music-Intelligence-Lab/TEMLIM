@@ -1,0 +1,1101 @@
+%% =====================================================================================
+%% Submitted version (CLIP @ AAAI-27, 28 Nov 2026).
+%% Commented-out paragraphs are the text of the draft of 27 Nov, placed just above the text
+%% that replaced them. The PDF is the submitted version.
+%% Needs llncs.cls, Diagram.pdf and strokes.pdf (already in the project) and the two new
+%% figures excerpt.pdf and separability.pdf. The bibliography is written by this file
+%% (ref_v2.bib, at the end), so the project's ref.bib is left as it is.
+%% =====================================================================================
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage[varvw]{newtxmath}
+\usepackage{amsmath}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,decorations.pathreplacing}
+\hypersetup{hidelinks,
+  pdftitle={Movement Tokenization and Structure-Preserving Harmonic Mapping for Embodied Digital Musical Interfaces}}
+\renewcommand\UrlFont{\color{blue}\rmfamily}
+\urlstyle{rm}
+\newcommand{\R}{\mathbb{R}}
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=-1\fi
+\setlength{\emergencystretch}{1em}
+\setlength{\tabcolsep}{4pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\graphicspath{{./}{figures/}}
+
+\begin{document}
+
+\title{Movement Tokenization and Structure-Preserving \\ Harmonic Mapping for Embodied Digital Musical Interfaces}
+\titlerunning{Movement Tokenization and Structure-Preserving Harmonic Mapping}
+\author{Anonymous authors}
+\authorrunning{Anonymous authors}
+\institute{Anonymous institution}
+
+\maketitle
+
+% \title{Unsupervised Discovery of Movement Vocabulary \\ for Live Movement-to-Music Interaction}
+%
+% Transforming body movement such as dance into a live musical instrument requires discovering a vocabulary of unknown gestures and identifying recurring patterns in real time. We present a real-time interface that turns unlabeled wearable sensor data into motion tokens and uses them to steer music in live motion-to-sound interactive performance. The system is tested on sensor gloves streaming forearm inertial, finger-flex, and fingertip-pressure data over Bluetooth. A causal segmenter cuts the continuous stream into strokes, each associated with one sub-movement. Each stroke is described by its multichannel trajectory, projected by principal component analysis, and assigned a token in an online nonparametric Bayesian Dirichlet-process Gaussian mixture model (DP-GMM). After a token is confirmed, a harmonic response maps it to a chord. Detected finger closure selects the chord inversion, and a long rest triggers a modulation along the neo-Riemannian Tonnetz. The mapping translates movement structure into musical structure.
+% We evaluate the performance modes on tutting dance. Tokens sequences matched the dance sequences with a mean accuracy of 0.91, and a repeating a sequence reproduced the same chord progression with 0.90 accuracy. Finally, we evaluate the effect of delays on the performance.
+%
+% \keywords{Motion tokens \and Online unsupervised learning \and Wearable sensing \and Embodied interaction \and Real-time music systems \and Shared control}
+\begin{abstract}
+The design of embodied digital musical interfaces is a challenging task that requires the extraction of an intuitive vocabulary of gestures that can be mapped to musical events from high-dimensional sensor data. We propose an unsupervised learning algorithm that turns unlabeled movement data into motion tokens and uses them to control sound in a live interactive performance.
+The system is tested on a pair of gloves that stream inertial, finger-flexion, and fingertip-pressure data over Bluetooth.
+The multichannel time series is segmented causally into strokes, and each stroke is linearly projected via PCA and assigned a token in an online Dirichlet-process Gaussian mixture model (DP-GMM).
+The extracted movement vocabulary is then mapped to chords in a way that translates motion structure to musical structure, so that frequent transitions between tokens become strong chord progressions and distinct tokens keep distinct chords.
+We evaluate the system on tutting, a form of dance that focuses on finger and arm movement. The token sequences, which are learned without labels, identify which of three choreographed sequences was performed with an accuracy of 93\% in continuous performances. We also show that new tokens can be created when sequences are withheld from the training set. 
+
+\keywords{Motion tokens \and Online unsupervised learning \and Wearable sensing \and Embodied interaction \and Digital Musical Interfaces}
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+% Most gesture-to-music instruments ask the performer to define the gestures first: record examples, label them, train a model, then map them to sound ~\cite{Fiebrink2009,Bevilacqua2010,Gillian2011,Francoise2018}. Free body movement inverts that order. For instance, in dance, whether improvised or choreographed, the vocabulary of movements emerges during the performance, and a motion-to-sound system that recognizes only predefined gesture classes cannot follow new material. For live human-AI music co-creation, the machine must instead learn movement categories with no labels while they are being performed, decide on its own when a pattern has recurred, and respond fast enough, and legibly enough, for the dancer to treat the response as part of the piece. The performer therefore adapts to the music while simultaneously shaping the music through their movements. This concept is central to real-time interactive creative AI: systems that respond to embodied input as it unfolds and negotiate control during a live performance.
+%
+% Methods that discover units without labels do exist (Sect.~\ref{sec:literature}), but their outputs are imitated motion, replayed segments, or recombined audio. To our knowledge, none discovers recurring units of body movement from wearable sensors during play and attaches a harmonic response to each.
+Most embodied digital musical interfaces require a performer to define gestures either through a tedious form of feature engineering, or by training a model on labeled examples~\cite{Fiebrink2009,Bevilacqua2010,Gillian2011,Francoise2018}. In many forms of movement arts, such as dance, a movement vocabulary is hard to predefine and can be performer-dependent. In this case, a system that can learn and respond to movement categories from the performance in real time would remove the need to define the vocabulary in advance. The envisioned system allows the performer to move to the music while simultaneously changing it through movement in a continuous feedback with an online learning algorithm.
+
+Recent work has explored various aspects of discovering recurring movement units from unlabeled data. Recurring actions have been found offline in wearable inertial data~\cite{Minnen2006} and in dance videos~\cite{Li2021}. They have also been found online, in whole-body motion capture for robot imitation~\cite{Kulic2009,Kulic2012} and in the gestures of the human partner of a co-creative dance agent~\cite{Liu2019}. In musical interfaces, however, unsupervised learning has mostly been used for online segmentation~\cite{Mendoza2023} and for continuous mappings, where the latent coordinates of an autoencoder~\cite{Murray-Browne2021,Tahiroglu2026} or the state of an online mixture model~\cite{Scurto2017} drive the sound frame by frame. Interfaces that respond to discrete movement classes still mostly rely on classifiers trained on labeled examples, including recent systems for dance with wearable inertial sensors~\cite{Cai2025}. A discrete vocabulary learned without labels, during a performance, would be more challenging to build, and whether it is consistent enough to be used as the control layer of an embodied musical instrument is still to be tested.
+
+% In this paper, we present TEMLIM (Tokens of Embodied Motion for LIve Music). We investigate whether online discovery of recurring sub-movements can serve as an interpretable control layer for a live instrument. The case study is tutting, a dance style that organizes forearm and finger movement into angular poses, sharp stops, held stillness, and retraced sequences. The instrument reads two sensor gloves, each with a forearm inertial measurement unit, five flex sensors, and five force-sensitive resistors. Nonetheless, the system generalizes to any body and finger sensors. TEMLIM segments sensor channels into strokes and assigns tokens to each confirmed stroke under a Bayesian nonparametric mixture to form a growing vocabulary. The vocabulary can be trained on earlier recordings and frozen, adapted during the performance, grown from empty, or built on a movement space fitted online during the performance---these options are provided as a modular user interface for performers. An authored music response maps confirmed tokens to a chord, and stillness resolves to the tonic or modulates the key by a neo-Riemannian step on the Tonnetz~\cite{Cohn1998}. The system rests on a structural analogy between tutting and harmonic progression. A dance sequence unfolds as a path through neighboring poses just as a harmonic progression unfolds as a path through neighboring chords. It is the structure of that path that makes it musically coherent.
+In this paper, we present TEMLIM (Tokens of Embodied Motion for LIve Music), a real-time system that learns a movement vocabulary from unlabeled wearable sensor data and maps it to music in a structure-preserving manner (Fig.~\ref{fig:method}). We investigate whether online discovery of recurring sub-movements can serve as a control layer for a live instrument. As a case study, we use tutting, a dance style that organizes forearm and finger movement into angular poses and sharp stops.
+TEMLIM segments sensor channels into strokes and assigns tokens to each confirmed stroke under a Bayesian nonparametric mixture to form a growing vocabulary.
+The vocabulary can be trained on earlier recordings and frozen, adapted during the performance, or built from nothing during the performance.
+Each token is then assigned a chord by mapping the graph of token transitions onto the graph of chord progressions, so that the structure of the movement is preserved in the harmony (Sect.~\ref{sec:m-response}).
+While we test our method on sensor gloves, the approach can be applied to other sensors and body parts by redefining the movement speed that is used for segmentation.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+  \node[anchor=south west,inner sep=0] (img) {\includegraphics[width=\linewidth]{Diagram.pdf}};
+  \begin{scope}[x={(img.south east)},y={(img.north west)},every node/.style={anchor=west,inner sep=0,font=\fontsize{5.6}{6}\selectfont}]
+    \fill[white] (0.458,0.010) rectangle (0.522,0.095);
+    \node at (0.4625,0.052) {(Eq.~\ref{eq:assign})};
+    \fill[white] (0.788,0.140) rectangle (0.838,0.225);
+    \node at (0.7916,0.182) {(Eq.~\ref{eq:assign})};
+    \fill[white] (0.921,0.395) rectangle (0.972,0.480);
+    \node at (0.9249,0.437) {(Eq.~\ref{eq:chords})};
+  \end{scope}
+\end{tikzpicture}
+\caption{TEMLIM system overview. The glove data is segmented into strokes, each stroke is embedded and assigned a motion token by an online DP-GMM, and the token is mapped to a chord. The images are taken from a 5\,s excerpt of an evaluation performance.}
+\label{fig:method}
+\end{figure}
+
+% This work makes the following contributions:
+% \begin{enumerate}
+%   \item \textbf{A real-time interface that generates its own training data:} Two sensor gloves stream bimanual
+%   movement that is segmented causally into strokes. These strokes are both the performance input and, if needed,
+%   the only data the model learns from, so a prior recording session is optional.
+%   \item \textbf{Vocabulary identification for free-form movement, learned and developed in real time:} Motion tokens
+%   can be discovered online, without labels or a preset vocabulary size, and the vocabulary grows as new movement appears.
+%   \item \textbf{Music that adjusts as the vocabulary develops:} Each confirmed token receives a persistent harmonic
+%   role, so repeated movement returns as repeated harmony, and stillness drives cadences and key changes.
+%   \item \textbf{Evidence from a tutting case study:} Token strings retrieve the danced sequence with 0.90--0.92 accuracy in different modes, including when the system starts with no
+%   trained model, and repeated sequences return as near-identical chord progressions.
+% \end{enumerate}
+Our contribution is in combining components that have been tested separately in the literature; namely kinematic segmentation, PCA and a Dirichlet-process mixture, into a causal pipeline in which the units of control are learned from the performer's own movement, and in mapping these units to chords with an assignment that preserves the structure of the movement, by matching the graph of token transitions to the graph of chord progressions. 
+Frequent transitions between tokens therefore translate to strong chord progressions, and distinct tokens translate to distinct chords. We evaluate the system with choreographed sequences that serve as a reference test set. On recordings of one performer, the token sequences identify the choreographed sequence with an accuracy of 97\%, compared to 64\% when only the number of strokes is used, and recover the order of the sequences in continuous dancing with an accuracy of 93\%. A vocabulary built from scratch (without pre-training) during the performance identifies sequences separated by rests as accurately as a model that was trained offline. When a sequence is removed from the training set, new tokens are created for it, and the tokens of the known sequences stay mostly the same. The chord assignment keeps 90\% of the information of the token sequences, with stronger progressions than a random assignment. Chords are sent at a median of 97\,ms after the end of a stroke, and continuous controllers after 14\,ms.
+
+\section{Related Work}
+\label{sec:literature}
+
+% Movement-to-sound systems involve design choices driven by the performer's desired output. Systems built for predictable control learn a fixed gesture vocabulary from examples, while systems built for expressive continuity map movement directly into a latent sound space, and systems built for free body movement discover or recombine units as the performance unfolds. TEMLIM draws on the latter, discovering movement units online and translating them into a harmonic response.
+%
+% Interactive machine learning in live performance requires the movement-to-sound mapping to be part of the performer's work. In Wekinator the user records examples, trains a model, tries it live, and revises it~\cite{Fiebrink2009}. The e-baton applies the same loop to a retrainable classifier on a baton-mounted IMU~\cite{Jeremic2026}. Other systems match incoming movement against stored templates with multivariate dynamic time warping (DTW)~\cite{Gillian2011}, learn the mapping from paired movement and sound demonstrations with Gaussian mixture and hidden Markov regression~\cite{Francoise2018}, or follow a template while the gesture unfolds, so that they can respond before it ends~\cite{Bevilacqua2010,Caramiaux2015}.
+%
+% These systems give performers a vocabulary they defined themselves and can predict. Every class must be trained before it is used, so material invented on stage is either forced into an existing class or rejected. TEMLIM uses no examples, so its vocabulary is not fixed in advance, and its tokens carry no inherent meaning. They mark only that a stroke resembles earlier strokes.
+Most machine learning tools for musical interfaces learn gestures from examples that the performer provides. Wekinator~\cite{Fiebrink2009} allows the user to record examples, train a model, test it and revise it. Other systems compare the incoming movement to recorded templates with dynamic time warping~\cite{Gillian2011}, learn the mapping from joint demonstrations of movement and sound~\cite{Francoise2018}, follow a template while the gesture is being performed~\cite{Bevilacqua2010,Caramiaux2015}, or parse a gesture into a sequence of primitive shapes taken from a given dictionary~\cite{Caramiaux2012}. Glove controllers similarly map hand posture and orientation to sound through control mechanisms that are defined in advance~\cite{Mitchell2012}. A recent system for dance classifies the movement of a dancer from wearable inertial sensors and maps the recognized classes to sound~\cite{Cai2025}. In these systems the vocabulary is defined by the performer and is therefore predictable, but every class has to be trained before it can be used.
+
+% A second line of work removes gesture labels but keeps a learned relation between movement and sound. Scurto et al.\ allow users to shape a Gaussian mixture with a user-set number of components by adding and deleting movement examples during interaction~\cite{Scurto2017}. Latent Mappings uses the latent coordinates of a variational autoencoder trained on unlabeled body tracking as synthesis controls~\cite{Murray-Browne2021}. SonicMove aligns a movement variational autoencoder with a RAVE audio decoder, calibrated by the dancer before the performance~\cite{Tahiroglu2026}.
+%
+% In these systems a latent position or a mixture state drives the sound continuously, with no persistent unit that the performer can return to and hear again. TEMLIM keeps continuous controllers for immediacy and adds a discrete layer whose units keep their identity and their chord. Its design is closest to that of Scurto et al., but no one sets the number of categories in advance, and categories form from unlabeled movement rather than from edited examples. Open-ended categorization itself is not new: adaptive resonance models in Max also create a new category whenever an input fails a similarity test~\cite{Smith2012}. This is done for each frame against a fixed similarity threshold. TEMLIM categorizes complete strokes instead of frames and replaces the fixed threshold with a Bayesian mixture and a recurrence condition.
+A second group of systems does not use gesture labels and discovers them in an unsupervised fashion. Scurto et al.~\cite{Scurto2017} adapt a Gaussian mixture model, with a number of components set by the user, to unlabeled movement examples that the user adds and removes during the interaction. Latent Mappings~\cite{Murray-Browne2021} uses the latent coordinates of a variational autoencoder trained on unlabeled body tracking as synthesis controls, and SonicMove~\cite{Tahiroglu2026} aligns a movement autoencoder with a neural audio decoder~\cite{Caillon2021}. Smith and Garnett~\cite{Smith2012} use adaptive resonance models that create a new category when a frame fails a similarity test. In these systems the sound is driven frame by frame by a latent position or a mixture state.
+
+% Discovering motion units first requires deciding where one unit ends and the next begins. Statistical change-point methods place a boundary at a change in subsequence nearest neighbors~\cite{Gharghabi2018} or in the separability of a self-supervised classifier~\cite{Ermshaus2024}, and Mendoza adapted novelty detection of this kind to arm accelerometry~\cite{Mendoza2022}. Kinematic methods instead place the boundary at a physical event in the movement, such as a single acceleration and deceleration of the limb~\cite{Rohrer2003}. Fod et al.\ segment arm motion capture at zero velocity and cluster the segments into primitives offline~\cite{Fod2002}, and later work learns vocabularies from whole corpora by temporal clustering or self-supervised coding~\cite{Zhou2013,Haresamudram2024,Tarale2026}. In these methods the corpus, and often the number of units, are fixed before any decision is made.
+%
+% A performer, however, produces new material during the performance, which an offline vocabulary cannot absorb. We know of two systems that instead segment and categorize movement as it arrives. Kuli\'{c} et al.\ segment whole-body motion capture online, cluster the segments incrementally into primitives, and later learn their order to generate motion~\cite{Kulic2009,Kulic2012}. The Rearranger Ball, the closest musical precedent, segments the accelerometry of a ball by online novelty detection in a separate Cut stage, then matches incoming movement to the stored segments by DTW to reorder an audio file. Its set of segments does not grow while the user performs~\cite{Mendoza2023}. In its learning and teaching modes, TEMLIM grows its vocabulary during the performance as a Dirichlet-process mixture~\cite{Kulis2012}. It differs from both systems in reading bimanual inertial and finger channels from wearable sensors, in requiring a new token to recur before it sounds, and in answering each stroke with an authored harmonic response rather than generated motion or audio playback.
+%
+% Co-creative music systems also learn units during interaction, but from audio or MIDI events, which already carry musical content, rather than from movement. The Continuator learns a variable-order Markov model of a musician's playing~\cite{Pachet2003}, and OMax recombines learned material during interaction~\cite{Assayag2004,Assayag2006}. OTIAC builds its symbols during the session, with no prior corpus, by grouping live features of a feedback-augmented guitar with a self-organizing map~\cite{Panariello2026}. It is the closest analogue of a vocabulary grown during performance, but its units are audio events and its response recombines the performer's own sound. Movement carries no musical content of its own, so TEMLIM maps tokens to music through an explicit, authored harmonic mapping with modulations built on neo-Riemannian moves on the Tonnetz~\cite{Cohn1998}.
+Discovering motion units requires a segmentation of the movement, followed by a grouping of the segments~\cite{Lin2016}. Boundaries are placed either at statistical change points~\cite{Gharghabi2018,Ermshaus2024,Mendoza2022} or at kinematic events, such as zero velocity crossings~\cite{Fod2002} and the limits of sub-movements~\cite{Rohrer2003}. The segments are then clustered~\cite{Fod2002,Zhou2013}, modeled with Bayesian nonparametric time series models that infer the number of behaviors~\cite{Fox2014}, or encoded as discrete tokens by models trained on large corpora~\cite{Jiang2023,Haresamudram2024,Tarale2026}. Recurring units have also been discovered as repeated subsequences in wearable inertial data~\cite{Minnen2006} and as recurring temporal patterns in dance videos~\cite{Li2021}. In most of these methods the data, and often the number of units, are fixed in advance. Three lines of work segment and group movement as it arrives. Kuli\'{c} et al.~\cite{Kulic2009,Kulic2012} segment whole-body motion capture online and cluster the segments incrementally into primitives that a robot can imitate. LuminAI, a co-creative dance agent, clusters the gestures of its human partners without labels, so that it can respond to gestures that it has not seen before~\cite{Liu2019}. The Rearranger Ball~\cite{Mendoza2023} segments the accelerometer signal of a ball by online novelty detection, and matches the incoming movement to the stored segments to reorder an audio file. Its set of segments does not grow while the user performs. Co-creative music systems such as the Continuator~\cite{Pachet2003}, OMax~\cite{Assayag2004,Assayag2006} and OTIAC~\cite{Panariello2026} also learn units during the interaction, but from audio or MIDI events, which already have musical content. TEMLIM applies the same two steps to wearable inertial and finger sensors of both hands, with a kinematic segmenter and a Dirichlet-process mixture that is updated after every stroke~\cite{Wang2011,Kulis2012}.
+
+\section{Method}
+\label{sec:method}
+
+% Figure~\ref{fig:method} shows the system. A musical glove interface captures data from sensor streams, a segmenter cuts the continuous movement into \emph{strokes}, and an online DP-GMM assigns each stroke a discrete \emph{motion token}, which we also call a \emph{letter}: a sequence of movements is spelled as a string of tokens. Next, a music response maps chords to tokens before MIDI is output. The term \emph{token} comes from language modeling, where text~\cite{Sennrich2016} and motion~\cite{Jiang2023} are split into discrete tokens. Our model's tokens are closest to the clustered units of spoken language models~\cite{Lakhotia2021}, but are formed per stroke, online, by a mixture that can grow.
+TEMLIM consists of four stages (Fig.~\ref{fig:method}). A glove interface streams the sensor data, a segmenter divides the continuous movement into \emph{strokes}, an online DP-GMM assigns a discrete \emph{motion token} to each stroke, and a structure-preserving map converts each token into a musical event that is sent as MIDI. A sequence of movements is then represented by a sequence of tokens. We borrow the term token from language modeling, where text~\cite{Sennrich2016}, speech~\cite{Lakhotia2021} and motion~\cite{Jiang2023} are represented by discrete units.
+
+\subsection{Sensing and Stroke Segmentation}
+\label{sec:m-interface}
+
+% The interface consists of two gloves, each carrying an M5StickC Plus with a built-in MPU6886 six-axis inertial measurement unit (IMU) on the forearm, five flex sensors (measuring bent fingers), and five force-sensitive resistors (FSRs) on the finger tips. Its observation per hand includes 16 channels, namely acceleration $\mathbf{a} \in \mathbb R^3$ in m/s$^2$, angular velocity $\boldsymbol{\omega}$ in rad/s, flex sensor measurements $\mathbf f \in \mathbb R^5$, and finger-tip force sensor values $\mathbf p \in \mathbb R^5$.
+% The acquisition rate is $125$~Hz per glove. Framed BLE (Bluetooth Low Energy) packets include integrity checks and device timestamps, with each glove having an independent clock. Channels from both hands are concatenated into  $\mathbf{x}\in\mathbb{R}^{32}$, and signals are resampled onto a common 100\,Hz grid, then smoothed via causal Butterworth low-passes.
+The interface consists of two gloves. Each glove is equipped with an inertial measurement unit (IMU) on the forearm (M5StickC Plus with an MPU6886), five flex sensors that measure the bending of the fingers, and five force-sensitive resistors on the fingertips. Each hand provides 16 channels at 125\,Hz. The three-axis acceleration and angular velocity are sent as 16-bit integers and converted on the host to m/s$^2$ and rad/s. The five flexion and five pressure readings come from a 12-bit converter and are normalized to $[0,1]$, in 256 steps, with calibration endpoints measured for each finger. The data is sent via Bluetooth Low Energy with device timestamps, resampled on a common 100\,Hz grid, and concatenated into one vector $\mathbf{x}_n$ of 32 values per sample $n$.
+
+% We assume that dance alternates sharp sub-movements with stops and holds, so strokes are modeled kinematically as sub-movements~\cite{Rohrer2003} or zero-velocity segments~\cite{Fod2002}, on the combined speed at sample n
+% \begin{equation}
+% s_n=\sqrt{\textstyle\big(\lVert\bm{\omega}_{n}\rVert^2+\gamma^2\,\dot{\bar f}_{n}^{\,2}\big)},
+% \label{eq:speed}
+% \end{equation}
+% where $\dot{\bar f}$ is the mean rate of change of flexion across ten fingers. $\gamma=4$\,rad converts this rate into rad/s so that a full fist closure counts as much as a 4\,rad forearm rotation and finger-only movements also form strokes. Fingertip pressure and acceleration are included in the stroke descriptor (Section~\ref{sec:m-vocab}) but not in $s_n$: pressure records contact rather than motion, and acceleration cannot help differentiate stillness from steady motion. Forearm rotation and finger bending together are sufficient to capture movement start and end. A causal peak-valley detector on the smoothed $s_n$ defines a peak or a valley only once the speed has moved 0.6\,rad/s away from it (hysteresis), so small ripples are ignored. Stroke $j$ is $\mathcal{S}_j=[t^{\mathrm{s}}_j,t^{\mathrm{e}}_j]$: it starts at the preceding valley, or where the speed leaves rest, and ends at the next valley (Figure~\ref{fig:strokes}). This end is known at the commit time $t^{\mathrm{c}}_j$, when the speed either rises again into the next stroke or stays low for 30\,ms, indicating a stop (thresholds in Table~\ref{tab:params}).
+We assume that the movement alternates between sub-movements and stops, which is the case in tutting. Following kinematic approaches to segmentation~\cite{Fod2002,Rohrer2003}, strokes are defined on a combined angular speed of the two hands,
+\begin{equation}
+s_n=\sqrt{\textstyle\sum_{h\in\{\mathrm{L},\mathrm{R}\}}\Big(\lVert\bm{\omega}^{h}_{n}\rVert^2+\gamma^2\,\big(\dot{\bar f}^{h}_{n}\big)^{2}\Big)},
+\label{eq:speed}
+\end{equation}
+where $\bm{\omega}^{h}_{n}$ is the angular velocity of the forearm of hand $h$ (left or right) at sample $n$ and $\dot{\bar f}^{h}_{n}$ is the rate of change of the mean flexion of its five fingers. This definition assumes that the movement is mostly angular, i.e. that every sub-movement rotates a forearm or bends the fingers. A translation of the arm that does neither is not detected. The weight $\gamma$ converts the flexion rate to rad/s and has to be calibrated so that finger and forearm movements contribute comparably to $s_n$. We use $\gamma=4$\,rad, so that closing the fist counts as much as a forearm rotation of 4\,rad and movements of the fingers alone also form strokes. The acceleration and the fingertip pressure are not used for segmentation, but they are part of the stroke descriptor, as elaborated in Sect.~\ref{sec:m-vocab}.
+
+The angular speed $s_n$ is smoothed with a causal second-order Butterworth low-pass filter at 4\,Hz. A stroke $\mathcal{S}_j=[t^{\mathrm{s}}_j,t^{\mathrm{e}}_j]$ starts when the speed leaves rest or at the preceding valley of the speed, and it ends at the next valley or when the movement stops (as shown in Fig.~\ref{fig:strokes}). Peaks and valleys are detected causally with a hysteresis of 0.6\,rad/s, which ignores small ripples. A stop is detected when the speed has stayed below a threshold (0.35\,rad/s or 25\,\% of the peak speed of the stroke) for 30\,ms, and the stroke then ends at that time. This means that the end of a stroke is only known at a later commit time $t^{\mathrm{c}}_j\ge t^{\mathrm{e}}_j$, when the stroke is passed to the next stage. The values in this section were chosen for tutting and might have to be changed for other forms of movement. The following stages of the method take the strokes as their only input, so the tokenization and the structure-preserving mapping of Sect.~\ref{sec:m-response} do not depend on these particular values.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{strokes.pdf}
+\caption{Stroke segmentation on an evaluation performance. $\mathcal{S}_j$ starts when the speed leaves rest, ends at the next valley, and is confirmed at $t^{\mathrm{c}}_j$, when the speed rises again. $\mathcal{S}_{j+1}$ is confirmed at a stop.}
+\label{fig:strokes}
+\end{figure}
+
+\subsection{Stroke Embedding and Token Vocabulary}
+\label{sec:m-vocab}
+
+% To unify the size of strokes, each stroke is resampled to a fixed length at $P=8$ instants $\tau_{j,p}$ spread evenly over $\mathcal{S}_j$. Each channel is linearly interpolated into
+%
+% \begin{equation}
+% \hat{\mathbf{x}}(\tau_{j,p})=\mathbf{x}_n+\tfrac{\tau_{j,p}-t_n}{t_{n+1}-t_n}\,(\mathbf{x}_{n+1}-\mathbf{x}_n).
+% \label{eq:interpol}
+% \end{equation}
+%
+% The feature descriptor stacks these $P$ vectors $\mathbf{z}_j=\big[\hat{\mathbf{x}}(\tau_{j,1})^{\top},\,\hat{\mathbf{x}}(\tau_{j,2})^{\top},\,\dots,\,\hat{\mathbf{x}}(\tau_{j,P})^{\top}\big]^{\top} \\ \in\mathbb{R}^{32P}$. $\mathbf{z}_j$ is then embedded into $\mathbf{y}_j\in\mathbb{R}^{D}$ by principal component analysis, keeping $D=34$ principal components that correspond to 95\,\% of the variance.
+%
+% The embeddings are clustered online by a Dirichlet-process Gaussian mixture model (DP-GMM) with full covariances. Each cluster is a motion token, and each stroke is assigned, one at a time, to an existing token or a new one by maximum a posteriori~\cite{Kulis2012},
+% \begin{equation}
+% \ell_j=\operatorname*{arg\,max}_{k\in\{1,\dots,K,\,\mathrm{new}\}}\;\log n_k+\log p(\mathbf{y}_j\mid k),
+% \qquad n_{\mathrm{new}}=\alpha,
+% \label{eq:assign}
+% \end{equation}
+% where $n_k$ counts the strokes of token $k$. Token $k$ is assumed to follow a Gaussian distribution $\mathcal{N}(\bm{\mu}_k,\Sigma_k)$ with mean $\mathbf \mu_k$ and covariance $\mathbf \Sigma_k$ with the conjugate Normal-Inverse-Wishart prior $\Sigma_k\sim\mathcal{NIW}(\Psi_0,\nu_0)$,
+% $\bm{\mu}_k\mid\Sigma_k\sim\mathcal{N}(\bm{\mu}_0,\Sigma_k/\kappa_0)$,  where $\bm{\mu}_0$ is the prior mean, $\kappa_0$ the number of prior observations behind it, and $\nu_0$ the degrees of freedom of the covariance prior. Then $p(\mathbf{y}_j\mid k)$ is a Student-$t$ distribution (Appendix~\ref{app:method}). The scale matrix $\Psi_0$ sets the predictive distribution of a new token and regularizes tokens with few strokes. It is chosen as
+% \begin{equation}
+% \Psi_0=(\nu_0-D-1)\,\Sigma_w,\qquad \Sigma_w=\textstyle\sum_{g=1}^{G}w_g\Sigma_g ,
+% \label{eq:prior}
+% \end{equation}
+% so that a token's expected covariance is $\Sigma_w$, the covariances $\Sigma_g$ of a $G$-component Gaussian mixture fitted to the training embeddings, averaged with the mixture weights $w_g$. $G$ is chosen on the training recordings alone (Sect.~\ref{sec:prot-split}). A new token stays tentative until a second stroke is detected within 40 strokes, and is dropped otherwise. The confidence $c_j$ is the posterior probability of $\ell_j$ at a temperature $T$ of a softmax over Eq.~\eqref{eq:assign} fitted without labels. Training applies the same rule to the unlabeled performances and counts as $n_{ab}$ how often a stroke of token $b$ directly follows a stroke of token $a$. The modes of Fig.~\ref{fig:modes} differ in how much of this model is fixed before the performance.
+Given that strokes have different durations, the 32 channels are linearly interpolated at $P=8$ instants evenly spaced over $\mathcal{S}_j$ and stacked into a descriptor $\mathbf{z}_j\in\R^{32P}$ of fixed size. Each entry is centered by its median and scaled by its median absolute deviation over the training strokes, with equal weight for the four sensor families. The descriptor is then projected via PCA onto $\mathbf{y}_j\in\R^{D}$, where the $D=34$ components keep 95\,\% of the variance of the training strokes.
+
+The embeddings are clustered by a Dirichlet-process Gaussian mixture model with full covariances, in which each component is a motion token. The number of tokens is not fixed, and every stroke is assigned either to an existing token or to a new one. Since the assignment has to be made immediately after each stroke, the token $\ell_j$ of stroke $j$ is chosen by a sequential maximum a posteriori rule~\cite{Wang2011,Kulis2012},
+\begin{equation}
+\ell_j=\operatorname*{arg\,max}_{k\in\{1,\dots,K,\,\mathrm{new}\}}\;\log n_k+\log p(\mathbf{y}_j\mid k),
+\qquad n_{\mathrm{new}}=\alpha,
+\label{eq:assign}
+\end{equation}
+where $K$ is the current number of tokens, $n_k$ is the number of strokes already assigned to token $k$, and $\alpha=1$ is the concentration parameter. Each token is assumed to follow a Gaussian distribution $\mathcal{N}(\bm{\mu}_k,\Sigma_k)$ (with mean $\bm{\mu}_k$ and covariance $\Sigma_k$) with a conjugate Normal-Inverse-Wishart prior. Therefore, $p(\mathbf{y}_j\mid k)$ is a multivariate Student-$t$ distribution updated in closed form after each assignment. 
+The prior determines how different a stroke has to be before it is assigned to a new token. Its scale matrix is $\Psi_0=(\nu_0-D-1)\,\Sigma_w$ with $\nu_0=D+6$ degrees of freedom, so that the expected covariance of a token is $\Sigma_w$, the weighted average of the covariances of a 24-component Gaussian mixture fitted to the training embeddings. The size of this mixture is chosen by cross-validation. Only the covariances of this mixture are used. Its means are discarded, and the prior mean of every token is the mean of the training embeddings with a small weight ($\kappa_0=0.05$), so that the mean of a token is determined by its own strokes.
+
+A new token stays tentative until a second stroke is assigned to it. If this does not happen within the next 40 strokes, the token is removed, so a single unusual movement does not enter the vocabulary. In this study, the vocabulary is limited to 36 tokens. Each assignment has a confidence $c_j$, which is the posterior probability of $\ell_j$ given by a softmax of the scores of Eq.~\eqref{eq:assign}, with a temperature set without labels on the training strokes. Training applies the same assignment rule to the unlabeled strokes of the recordings in time order, in up to three passes.
+
+\subsection{Performance Modes}
+\label{sec:m-modes}
+
+% Over the course of this work, about 3\,h of continuous glove data were recorded across development and evaluation sessions. Every recording starts with a gyroscope calibration, followed by 3\,s of stillness in the rest pose. In every mode of the modular tool, except Record, the system's MIDI output drove a digital audio workstation (DAW), so the performer heard the result while performing. Table~\ref{tab:performances} lists every recording with the structure that was actually performed. The modes are summarized in Fig.~\ref{fig:modes}. (i) \textit{Record.} The performer used the ``Record'' mode of the modular tool during which the system stays silent and only logs the sensors. The recorded performances are used for training the model and are not scored. (ii) \textit{Perform.} Once the model trained on the recordings, the trained tokens are used as-is: each stroke receives the nearest trained token and its chord, and the vocabulary does not grow. (iii) \textit{Perform + learn.} The trained tokens are used, and the vocabulary adapts during the performance: new tokens can be created, and a new token is kept only if it recurs. (iv-a) \textit{Teach, saved space.} The system keeps the trained movement space but starts with an empty vocabulary, so every token is created during the performance. (iv-b) \textit{Teach, fresh space.} The system starts with no model at all. It stays silent for the first 96 strokes, fits a movement space on them together with an initial vocabulary, and then keeps learning as in Perform~+~learn.
+The performer chooses how much of the model is fixed before the performance (Table~\ref{tab:modes}). We call \emph{movement space} the descriptor scaling, the PCA projection and the prior covariance $\Sigma_w$, and \emph{vocabulary} the set of tokens defined in that space. In \emph{Record} mode, the system does not send MIDI messages and only logs the sensors. In this case, the recordings are used for training. \emph{Perform} mode, the trained vocabulary is frozen and each stroke receives the most probable trained token. This a pure inference mode. In \emph{Perform~+~Learn}, the trained tokens are updated by the strokes assigned to them, and new tokens can be created. In \emph{Teach}, the trained movement space is kept from previous recordings but the vocabulary starts empty, so that all tokens are created during the performance. Finally, \emph{Teach (fresh space)} requires no previous recording. The system doesn't map movements to sound for the first M strokes (around 57 to 102\,s in our recordings), fits a movement space and an initial vocabulary on them, and then continues as in Perform~+~Learn.
+
+\begin{table}[t]
+\centering
+\caption{Performance modes. All modes share the segmenter, the assignment rule of Eq.~\eqref{eq:assign} and the musical mapping.}
+\label{tab:modes}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llll}
+\toprule
+Mode & Movement space & Initial vocabulary & During the performance \\
+\midrule
+Perform             & trained & trained & frozen \\
+Perform + learn     & trained & trained & updated and extended \\
+Teach               & trained & empty   & created and updated \\
+Teach (fresh space) & \multicolumn{2}{l}{fitted on the first 96 strokes} & updated and extended \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Mapping Tokens to Music}
+\label{sec:m-response}
+
+% \paragraph{Chord layer.} A confirmed token is mapped to a chord $\sigma(\ell_j)\in\mathcal{C}$ and sounds on a pad and a bass track. A stroke whose confidence $c_j$ is below 0.5 keeps the current chord, so an uncertain assignment does not cause a harmonic jump. In a major key, the set $\mathcal{C}$ contains the six diatonic triads, their diatonic sevenths (I$^{\mathrm{maj7}}$, ii$^7$, iii$^7$, IV$^{\mathrm{maj7}}$, V$^7$, vi$^7$), and five triads borrowed from the
+% parallel minor ($\flat$III, iv, v, $\flat$VI, $\flat$VII). Chords are defined relative to the key and follow it through modulations. The finger closure (mean flexion at $t^{\mathrm{e}}_j$) sets the bass (root position, first or second inversion. 6/5 and 4/3 for sevenths) at two thresholds $\theta_1<\theta_2$, the tertiles of the training strokes' closure. Chords do not change once assigned, so a repeated token string returns as the same progression even after a key change. The chords $\sigma$ of the trained tokens maximize three terms:
+% \begin{equation}
+% J(\sigma)=\underbrace{H(\sigma)}_{\text{good progressions}}-\underbrace{U(\sigma)}_{\text{crowding}}
+% +\underbrace{C(\sigma)}_{\text{color only when earned}} .
+% \label{eq:chords}
+% \end{equation}
+%
+% \emph{Progressions.} Tokens that often follow each other should sound as strong progressions:
+% \begin{equation}
+% H(\sigma)=\beta\sum_{a\neq b}n_{ab}\,Q\big(\sigma(a),\sigma(b)\big),
+% \end{equation}
+% where $n_{ab}$ counts how often token $b$ followed token $a$ in the training recordings (Sect.~\ref{sec:m-vocab}), and $\beta$ sets how strongly progressions and crowding weigh against the color term. $Q$ scores the progression between two chords (Table~\ref{tab:Q}). The root-motion score $Q$ ranks root intervals by common-practice tendency (Table~\ref{tab:Q}): Mee\`us's dominant
+% progressions~\cite{Meeus2000}, the descending fifth, descending third, and ascending second, score highest, and their
+% reverses lower. The first two are also Schoenberg's strong progressions~\cite{Schoenberg1954}. Sevenths and borrowed chords adjust this base score. The values are set by design.
+%
+% \emph{Crowding.} Without a counterweight, many tokens would take the same few chords. Let $\pi_c$ be the share of training strokes whose token is placed on chord $c$. Then
+% \begin{equation}
+% U(\sigma)=\beta\lambda N\cdot|\mathcal{C}|\textstyle\sum_{c}\pi_c^{2}.
+% \end{equation}
+% The product $|\mathcal{C}|\sum_c\pi_c^2$ measures crowding on a fixed scale: it equals 1 when the strokes are spread
+% evenly over the $|\mathcal{C}|$ chords and $|\mathcal{C}|$ when all of them share one chord. The factor $N$, the number
+% of training transitions, grows with the data to strengthen the penalty. The weight $\lambda$ sets how much crowding costs against good progressions.
+%
+% \emph{Color.} A seventh or borrowed chord should go only to a token with enough strokes:
+% \begin{equation}
+% C(\sigma)=\sum_k\log p\big(\sigma(k)\mid k\big).
+% \end{equation}
+% For each token $k$, $p$ gives a total probability $\rho_k$ to the seventh and borrowed chords and $1-\rho_k$ to the
+% triads, shared equally within each group. The share grows with how often the token occurs,
+% \begin{equation}
+% \rho_k=\rho_{\max}\,\frac{r_k}{1+r_k},\qquad r_k=Kq_k ,
+% \end{equation}
+% where $q_k$ is the token's share of the training strokes and $K$ the number of tokens, so $r_k=1$ for a token of
+% average frequency, which gets $\rho_k=\rho_{\max}/2$. The share never exceeds $\rho_{\max}$, so even the most frequent
+% token keeps triads as an option. A token with fewer than $e_{\min}$ strokes gets $\rho_k=0$ and stays on a triad:
+% its few transitions are too unreliable to choose a colored chord.
+The token sequence can be mapped to any discrete musical event. In this work, each token is mapped to a chord, since a sequence of poses and a chord progression are both ordered sequences of discrete elements. We treat the assignment as a mapping between two graphs. The tokens and the transitions between them, counted on the training recordings, form a weighted graph, and the chords and their progressions form a second one. The assignment should preserve the structure of the first graph in the second, which is a relaxed form of graph isomorphism known as inexact graph matching~\cite{Conte2004}. In practice, transitions that are frequent in the movement should be strong chord progressions, distinct tokens should keep distinct chords, and the richer chords should go to the tokens that occur often. A token $k$ is assigned a chord $\sigma(k)$ from a set $\mathcal{C}$ of 17 chords that are defined relative to the current key (the six diatonic triads, their sevenths, and five chords borrowed from the parallel minor). The assignment is computed once from the training recordings by maximizing
+\begin{equation}
+J(\sigma)=H(\sigma)-U(\sigma)+V(\sigma).
+\label{eq:chords}
+\end{equation}
+The progression term
+\begin{equation}
+H(\sigma)=\beta\sum_{a\neq b}n_{ab}\,Q\big(\sigma(a),\sigma(b)\big)
+\label{eq:progression}
+\end{equation}
+is the graph-matching objective. Its edge weights are the number $n_{ab}$ of times a stroke of token $b$ directly follows a stroke of token $a$ in the training recordings, and a score $Q$ of the root motion between two chords, which is highest for the descending fifth, the descending third and the ascending second~\cite{Meeus2000,Schoenberg1954} (Table~\ref{tab:Q}). The weight $\beta$ sets the importance of the progression and crowding terms relative to the color term. The crowding term
+\begin{equation}
+U(\sigma)=\beta\lambda N\,|\mathcal{C}|\textstyle\sum_{c\in\mathcal{C}}\pi_c^{2}
+\label{eq:crowding}
+\end{equation}
+penalizes assignments in which many strokes share a few chords, where $\lambda$ is the cost of crowding relative to the progressions, $\pi_c$ is the share of the training strokes whose token is assigned to chord $c$, and $N$ is the number of training transitions. The color term
+\begin{equation}
+V(\sigma)=\textstyle\sum_k\log p\big(\sigma(k)\mid k\big)
+\label{eq:color}
+\end{equation}
+is a prior that gives the seventh and borrowed chords a total probability that increases with the frequency of token $k$, up to 0.5, and that is zero for a token with fewer than eight training strokes, since its few transitions cannot support the choice of such a chord. We set $\beta=4$ and $\lambda=0.15$ by hand. The chord of a token does not change once it is assigned. A token created during the performance receives a chord when it is confirmed, chosen with the same progression score from the transitions observed so far. A stroke with a confidence $c_j$ below 0.5 keeps the current chord.
+
+\begin{table}[t]
+\centering
+\caption{Progression score $Q$ of the root motion between two chords, with examples in C major (ascending second: whole tone; descending second: also the semitone). Sevenths and borrowed chords adjust the score: $+0.10$ for a dominant seventh that descends a fifth, $+0.03$ per common tone beyond the first when a seventh is involved, $\times0.90$ when a borrowed chord is entered, $\times0.80$ between two borrowed chords, and at least 0.70 for the minor plagal cadence.}
+\label{tab:Q}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llr@{\hskip 16pt}llr}
+\toprule
+Root motion & Example & $Q$ & Root motion & Example & $Q$ \\
+\midrule
+Descending fifth  & V--I, ii--V   & 1.00 & Ascending third   & I--iii, vi--I  & 0.45 \\
+Descending third  & I--vi, vi--IV & 0.75 & Descending second & V--IV, iii--IV & 0.40 \\
+Ascending second  & IV--V, V--vi  & 0.70 & Tritone           & $\flat$III--vi & 0.25 \\
+Ascending fifth   & I--V          & 0.60 & Same root         & I--I$^{\mathrm{maj7}}$ & 0.20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The remaining sensor information is mapped directly, without going through the tokens. The closure of the fingers at the end of a stroke selects the inversion of the chord. A rest of 1.2\,s resolves the harmony to the tonic, and a rest of 4\,s changes the key by a neo-Riemannian transformation of the tonic triad~\cite{Cohn1998}. A sharp stop triggers an accent note, and the acceleration and the tilt of the forearm control the volume and the filter cutoff continuously through MIDI controllers. Figure~\ref{fig:pipeline} shows the complete chain on a 20\,s excerpt of a performance.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=1.5\linewidth]{excerpt.pdf}
+\caption{From movement to music on a 20\,s excerpt of a performance in Perform mode. (a)~Choreographed sequences. (b)~Sensor data, with the detected strokes shaded. (c)~Token of each stroke. (d)~Chord triggered by each stroke (Roman numeral, superscript: inversion), in the color of its token. Hatched chords are triggered by rests. (e)~Continuous controllers and accent notes.}
+\label{fig:pipeline}
+\end{figure}
+
+% A chord must wait for the end of its stroke, so every other stage is kept short (budget in Sect.~\ref{sec:res-latency}). Each glove sends one sample per BLE notification (48 bytes) at a 7.5\,ms connection interval, skips samples older than 300\,ms, and retransmits losses for the log only. Timestamps are mapped to the host clock at each glove's minimum transport delay, interpolation waits at most one sample, and a glove silent for 0.25\,s is marked missing instead of blocking the other. The stop confirmation was shortened from 60 to 30\,ms by a label-free criterion. MIDI messages are sent to the music software over a virtual port, dropping notes more than 0.25\,s late. Ableton Live renders through ASIO (128 samples at 48\,kHz, 2.7\,ms). All these specifications allowed us to optimize the end-to-end latency of the system.
+
+\section{Evaluation}
+\label{sec:protocol}
+
+% To evaluate movement tokens detection and clustering, ground truth is captured on video to report the observed movement sequences. The performer composed tutting sequences of sub-movements called tuts, which are repeated and shuffled within each session at different paces. The model never sees these labels, they are used only to score its output.
+Our experiments address four questions: i) whether the same movements receive the same tokens (Sect.~\ref{sec:res-tokens}), ii) whether the vocabulary can be learned and extended during the performance (Sect.~\ref{sec:res-learning}), iii) how long the system takes to respond (Sect.~\ref{sec:res-latency}), and iv) whether each term of the chord assignment has the intended effect (Sect.~\ref{sec:res-harmony}). Since the tokens have no predefined meaning, we use choreographed sequences as a reference validation set. The labels of the sequences are never given to the model and are only used to score its output.
+
+\subsection{Recordings}
+\label{sec:prot-data}
+
+% The choreographies comprised either a freestyle mix of continuous sub-movement sequences with pauses or a systematic three-section structure separated by breaks of stillness (around 7\,s):
+% \begin{itemize}
+%   \item a \textbf{block section}: multiple occurrences in a row for each sequence with a rest of about 2\,s between occurrences
+%   \item a \textbf{mixed spaced section}: multiple occurrences in random order with    2\,s rests
+%   \item a \textbf{mixed continuous section}: multiple occurrences in random order, without pauses.
+% \end{itemize}
+% Sequence A consisted of 8 sub-movements, 7 for B, and 10 for C. A sequence performed once is an \emph{occurrence}. The $k$-th
+% sub-movement of a sequence is a token with \emph{choreography position} (e.g., A3).
+%
+% The three Record performances form the training set. The system stayed silent during them and they are not scored. The 12 performances of the other modes form the evaluation set. They were recorded with the model already trained and are not used for fitting. Teach on a fresh space is the only exception: it fits its own model on the first 96 strokes of the same performance.
+One performer, who is one of the authors, composed three tutting sequences A, B and C, of 8, 7 and 10 sub-movements, and repeated them in different orders and at different paces. We call \emph{occurrence} one execution of a sequence. We recorded 15 performances (55\,min, about 4,300 strokes) in this study. Three of them were recorded in Record mode and form the training set. The other twelve were performed in one of the four modes of Table~\ref{tab:modes}, with the MIDI output of the system driving a digital audio workstation, so that the performer heard the music while dancing. They form the evaluation set and are not used in the training.
+
+Six of the evaluation performances follow a script with three sections. In the first two sections the occurrences are separated by rests (median 2.7\,s), and their boundaries are measured from these rests (at least 1\,s with the combined speed below 0.35\,rad/s). The first is usually a block section, in which each sequence is repeated several times in a row, and the second is a mixed section, in which the sequences alternate in random order. In the third section the sequences alternate without rests. The rests provide occurrence boundaries without manual annotation, and the continuous section tests the same material without them. The other six performances are \emph{freestyle}. They contain continuous sections only, and the performer declared the order of the sequences after the performance. In continuous sections, the order of the sequences is therefore known but the boundaries between occurrences are not.
+
+To compare the modes on identical movement, each evaluation performance is replayed from its sensor log through the same real-time engine that runs on stage, once in each mode. The Gaussian mixture that defines $\Sigma_w$ is initialized with five random seeds. For each performance and mode we average over the seeds, and we report the mean and the standard deviation over performances. The replay reproduced the token sequence of the live performance exactly in 10 of the 12 performances and differed by one stroke in the other two. The segmenter detected $1.16\pm0.08$ strokes per sub-movement counted by the performer. The recordings and the code that reproduces the reported numbers will be released with the paper.
+
+\subsection{Consistency of the Tokens}
+\label{sec:res-tokens}
+
+% Each occurrence $o$ of a sequence $v(o)$ is represented by the string $\bm{\ell}_o=(\ell_j)_{j\in o}$ of the tokens of its strokes, in order. Sequences serve only as references and are not output by the model. Strings are compared by the Levenshtein distance $\operatorname{lev}$, the minimum number of single-token insertions,
+% deletions, and substitutions that turn one string into the other, normalized by the longer string:
+% $d(o,o')=\operatorname{lev}(\boldsymbol{\ell}_o,\boldsymbol{\ell}_{o'})/\max(|\boldsymbol{\ell}_o|,|\boldsymbol{\ell}_{o'}|)\in[0,1]$.
+%
+% \emph{Does one sub-movement receive one token?} When an occurrence has exactly the declared number of strokes, each stroke can be labeled with its position in the choreography. \emph{Position purity} is the share of a position's strokes that receive that position's most frequent token, averaged over positions. Purity alone rewards a small alphabet, so we also report the \emph{adjusted mutual information} (AMI) between tokens and positions, which is corrected for chance and penalizes a token shared by many positions.
+%
+% \emph{Do repetitions of a sequence receive the same letters?} The letter error rate
+% $\operatorname{LER}(o)=\operatorname{lev}(\boldsymbol{\ell}_o,m_o)/|m_o|$ counts the letter insertions, deletions, and substitutions per letter that separate $\boldsymbol{\ell}_o$ from $m_o$, the medoid, i.e., the occurrence with the smallest total distance $d$ to the others within the same sequence.
+Each occurrence $o$ is represented by the sequence $\bm{\ell}_o$ of the tokens of its strokes (Fig.~\ref{fig:separability}a). Two occurrences are compared with the normalized edit distance
+$d(o,o')=\operatorname{lev}(\bm{\ell}_o,\bm{\ell}_{o'})/\max(|\bm{\ell}_o|,|\bm{\ell}_{o'}|)$, where $|\bm{\ell}_o|$ is the number of tokens of $o$ and $\operatorname{lev}$ is the Levenshtein distance, i.e. the minimum number of token insertions, deletions and substitutions that turn one sequence into the other. If the tokens are consistent, occurrences of the same sequence are close to each other and far from the occurrences of the other sequences.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{separability.pdf}
+\caption{Separation of the three sequences by their tokens. (a)~Token sequences of the occurrences of the mixed section of one performance (Perform mode), one row per occurrence. The letters are arbitrary names of tokens. A token is colored when at least 80\,\% of its strokes in this performance belong to one sequence. The first token is shared, since every sequence starts from the same rest pose. (b)~Distance $d$ between these occurrences. (c)~Distribution of $d$ over all pairs of occurrences of the same performance, for the six systematic performances and five seeds.}
+\label{fig:separability}
+\end{figure}
+
+% \emph{Are the token strings specific to what was danced?} Each occurrence $o$ is assigned the sequence of its nearest other occurrence in the same performance under $d$, excluding its two temporal neighbors so that consecutive repetitions cannot match trivially. The \emph{sequence 1-NN accuracy} is the share of occurrences in the mixed sections, where sequences alternate, that receive their own sequence. \emph{Online} 1-NN restricts the candidates to occurrences that ended before the preceding one, as a live system would, and scores $o$ only if its sequence has occurred before.
+%
+% The causal segmenter detected $1.16 \pm 0.08$ strokes per declared sub-movement, i.e., units slightly finer than the performer's own count.
+%
+% Repetitions of a sequence are spelled with near-identical token strings (Table~\ref{tab:strings}). Across modes, 1-NN accuracy was 0.90--0.92 against a permutation chance (i.e., accuracy with sequence labels randomly shuffled) of 0.28--0.31  (Fig.~\ref{fig:tokens}a). The sequence of tokens is stable from the first repetitions: matching each occurrence only against earlier ones gave 0.89--0.91 online 1-NN accuracy (Fig.~\ref{fig:tokens}b).
+% In addition, position purity reached 74--85\,\% where one sub-movement received the same token across repetitions (Fig.~\ref{fig:tokens}c).
+%
+% Sequence-level scores are insensitive to the random initialization (standard deviation of 1-NN accuracy over seeds $\le 0.017$), although individual token assignments change between seeds.
+%
+% \paragraph{Effect of boundary type.} Token-level metrics depend on how occurrence boundaries are obtained (Table~\ref{tab:boundaries}). With
+% boundaries measured from the rests, Perform replay reached an LER of $0.20 \pm 0.04$ and a position AMI of 0.95. On the continuous sections, LER rose to $0.48 \pm 0.18$ and AMI fell to 0.21, while 1-NN accuracy changed far less (0.93--0.97). The other modes follow the same pattern.
+\paragraph{Sequences Separated by Rests.} On the six systematic performances, each occurrence of the mixed section is given the label of its nearest occurrence under $d$ in the same performance. The two occurrences that are adjacent in time are excluded, so that a match cannot come from an immediate repetition. In Perform mode, this nearest-neighbor accuracy is 0.97, while it is 0.64 when the occurrences are compared by their number of strokes only (Table~\ref{tab:modes-results}). A random choice leads to an accuracy of 0.3. When each occurrence is compared only to earlier ones, as would be the case during a performance, the accuracy is 0.94. With three sequences this task is easy, so we also look at the distance $d$ itself. The distances between occurrences of the same sequence and of different sequences barely overlap (Fig.~\ref{fig:separability}b,\,c). To separate the sources of the remaining variation, each occurrence is aligned with the medoid of its sequence; i.e. the occurrence with the smallest total distance to the others, and the differences are counted as substitutions (the same stroke received another token) or as insertions and deletions (a stroke was added, split, merged or missing). A little more than half of the variation between repetitions comes from the number of strokes, and the rest from the assignment of tokens.
+
+\paragraph{Continuous Dancing.} In continuous sections there are no rests, so the boundaries between occurrences are unknown and the occurrences cannot be compared one by one. Instead, we test whether the order of the sequences can be recovered from the tokens alone. Let $\mathbf{s}=(\ell_1,\dots,\ell_n)$ be the tokens of a continuous section, replayed in Perform mode, and let $\mathbf{v}=(v_1,\dots,v_N)$ with $v_i\in\{\mathrm{A},\mathrm{B},\mathrm{C}\}$ be the order of its $N$ occurrences as given by the performer. The templates are the pairs $(\mathbf{u},v)\in\mathcal{T}$, where $\mathbf{u}$ is the token sequence of an occurrence with measured boundaries in one of the other performances and $v$ is its label. We look for the concatenation of templates that is closest to $\mathbf{s}$ in edit distance,
+\begin{equation}
+(\hat v_1,\dots,\hat v_M)=\operatorname*{arg\,min}_{M,\;(\mathbf{u}_i,v_i)\in\mathcal{T}}\ \operatorname{lev}\big(\mathbf{s},\ \mathbf{u}_1\mathbf{u}_2\cdots\mathbf{u}_M\big),
+\label{eq:decode}
+\end{equation}
+which dynamic programming solves exactly. The number of occurrences $M$ is not given and is found together with the labels. The decoded order $\hat{\mathbf{v}}$ is scored against the order $\mathbf{v}$ given by the performer,
+\begin{equation}
+\mathrm{accuracy}=1-\frac{\operatorname{lev}(\hat{\mathbf{v}},\mathbf{v})}{N},
+\label{eq:order}
+\end{equation}
+where the numerator and the denominator are summed over the continuous sections of a performance. This accuracy is $0.93\pm0.04$ over the twelve performances (228 occurrences), against 0.46 when the labels of the templates are permuted and 0.98 when the same procedure is applied to the sections with rests. Since the templates come from other performances, the result also shows that the token sequences are consistent from one performance to another. The rests are not needed for training either: a model trained only on the continuous sections of the training recordings reaches the same accuracies (0.98 with rests and 0.92 in continuous dancing).
+
+\paragraph{Comparison with Other Tokenizers.} To test the role of the clustering method, we replaced the online DP-GMM by $k$-means with a fixed number of tokens and by a batch variational fit of the same mixture model, and we also matched the stroke embeddings directly by dynamic time warping (DTW), without tokens. All variants share the strokes and the embedding. With rests, they all identify the sequences with an accuracy of at least 0.96. In continuous dancing, the matching without tokens gives the same accuracy as the tokens (0.93), so replacing the strokes by discrete tokens loses no information for this task. The batch fit and $k$-means with 16 tokens or more are 2 to 3 points higher, and $k$-means with 8 tokens is 4 points lower. While online DP-GMM costs a few points of accuracy relative to batch methods, our method allows a vocabulary to grow during the performance by accounting for temporal structure through the Dirichlet process.
+
+\subsection{Learning the Vocabulary during the Performance}
+\label{sec:res-learning}
+
+% Tokens learned during the performance were as consistent as tokens trained beforehand (Fig.~\ref{fig:tokens}). Starting from an empty vocabulary on the saved movement space, Teach grew about 15 tokens and reached a sequence 1-NN accuracy of 0.90, against 0.91 for the trained tokens. Teach on a fresh space started without any model. It fitted its movement space on the first 96 strokes of the performance, in under a second, and then reached 0.92, with 0.91 for online 1-NN. The cost of learning from scratch is a smaller alphabet: about 8 tokens instead of 23. Each sub-movement is still named consistently, but more tokens are shared between sub-movements.
+Table~\ref{tab:modes-results} compares the four modes on the six systematic performances. A vocabulary that is built during the performance identifies sequences separated by rests as accurately as the trained one, with fewer tokens. Teach (fresh space), which uses no previous data, fits a movement space of 27 dimensions on average on the first 96 strokes in about one second. With fewer tokens, several sub-movements share a token and the distance between different sequences decreases, but it remains large enough to identify the three sequences. A smaller vocabulary also provides fewer distinct musical events to the mapping. In the three modes that learn during the performance, fewer tokens are substituted between repetitions, while the share of inserted or deleted tokens is unchanged, as expected since the segmentation is identical. In Perform~+~learn, about three tokens are created per performance and half of them are removed at the end of their probation.
+
+\begin{table}[t]
+\centering
+\caption{Token metrics per mode on the six systematic performances (mean $\pm$ standard deviation). Tokens: distinct tokens used. Within, Between: mean distance $d$ between occurrences of the same and of different sequences. Subst., Ins./del.: tokens substituted, and inserted or deleted, per token of the medoid. In Teach (fresh space), occurrences that overlap the first 96 strokes are not scored.}
+\label{tab:modes-results}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccccc}
+\toprule
+Mode & Tokens & Accuracy $\uparrow$ & Within $\downarrow$ & Between $\uparrow$ & Subst.\ $\downarrow$ & Ins./del.\ $\downarrow$ \\
+\midrule
+Perform             & $22.9\pm0.8$ & $0.97\pm0.08$ & $0.23\pm0.05$ & $0.80\pm0.03$ & $0.08\pm0.04$ & $0.11\pm0.03$ \\
+Perform + learn     & $23.0\pm1.0$ & $0.96\pm0.10$ & $0.18\pm0.06$ & $0.79\pm0.03$ & $0.04\pm0.04$ & $0.11\pm0.03$ \\
+Teach               & $17.5\pm1.6$ & $0.96\pm0.10$ & $0.17\pm0.05$ & $0.77\pm0.04$ & $0.03\pm0.04$ & $0.11\pm0.03$ \\
+Teach (fresh space) & $8.5\pm2.1$  & $1.00\pm0.00$ & $0.15\pm0.05$ & $0.72\pm0.07$ & $0.04\pm0.02$ & $0.09\pm0.03$ \\
+\midrule
+Stroke count only & -- & $0.64\pm0.14$ & -- & -- & -- & -- \\
+Duration only          & -- & $0.52\pm0.12$ & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{New Material.} The evaluation performances contain the same three sequences as the training recordings, and therefore do not show whether the vocabulary grows correctly when a new movement appears. To test this, we fit the complete model, including its movement space, on the sections with rests of two training recordings after removing every occurrence of one sequence, and we replay the six systematic performances in Perform~+~learn, in which this sequence is now new (three seeds). A model trained on the same sections with the three sequences serves as a reference.
+
+Table~\ref{tab:heldout} reports the three cases. With C withheld, about a third of the strokes of C are assigned to new tokens, against 2\,\% of the strokes of A and B, and the agreement between the tokens of C and those given by the reference model, measured by the adjusted mutual information (AMI), increases when the vocabulary is allowed to grow. The reference model is also unsupervised, so this agreement is not a comparison with a ground truth. The tokens of A and B remain mostly unchanged. The effect is smaller when A or B is withheld, since these sequences have fewer sub-movements of their own (Fig.~\ref{fig:separability}a). In all cases the nearest-neighbor accuracy stays between 0.96 and 0.97, because the three sequences can already be distinguished with the tokens that they share.
+
+\begin{table}[t]
+\centering
+\caption{Vocabulary growth when one sequence is withheld from training (six systematic performances, mean $\pm$ standard deviation). Tokens: size of the vocabulary before and after the performance (reference model: 16.7). New tokens: share of the strokes assigned to a token created during the performance. AMI: agreement with the reference model on the strokes of the withheld sequence. Stability: AMI between the frozen and the growing vocabulary on the strokes of the known sequences.}
+\label{tab:heldout}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccccc}
+\toprule
+ &  & \multicolumn{2}{c}{New tokens (\%)} & \multicolumn{2}{c}{AMI with reference} & \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Withheld & Tokens & withheld & known & frozen & growing & Stability \\
+\midrule
+C & $8.0\rightarrow12.7$  & $32\pm5$  & $2\pm2$ & $0.51\pm0.04$ & $0.73\pm0.04$ & $0.88\pm0.04$ \\
+A & $12.7\rightarrow17.4$ & $19\pm11$ & $4\pm3$ & $0.51\pm0.03$ & $0.63\pm0.06$ & $0.93\pm0.03$ \\
+B & $11.0\rightarrow14.8$ & $16\pm15$ & $2\pm2$ & $0.51\pm0.03$ & $0.58\pm0.05$ & $0.84\pm0.05$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Latency}
+\label{sec:res-latency}
+
+% A chord can sound only once its stroke has ended, because a token describes a complete stroke. Fig.~\ref{fig:latency} shows how the median delay builds up from that moment. Most of it is the segmentation decision (80\,ms): confirming that a stroke has ended takes 30\,ms when the arms stop, and 110\,ms when the stroke flows into the next one, whose end is known only once the speed rises again. Host processing then adds 17\,ms, so the chord leaves the host 97\,ms after the stroke ends. Accents and controller changes do not wait for a stroke to end and leave the host 14\,ms after the sensor sample that triggers them.
+%
+% Latency figures in movement-to-sound systems measure different intervals. Wessel and Wright give about 10~ms of latency and 1~ms of variation as targets for intimate control~\cite{Wessel2002}. Latent Mappings estimates about 75~ms, including camera delay and audio buffering~\cite{Murray-Browne2021}, whereas the 100~ms of Scurto et al.\ is a model update interval~\cite{Scurto2017}, and the Rearranger Ball delays its response by design~\cite{Mendoza2023}. Since a chord in TEMLIM follows a completed stroke, we measure its latency from the end of the stroke and separate the stroke-commit delay from host computation and Bluetooth transport.
+A token describes a complete stroke, so a chord can only be sent after the stroke has ended. We measure the delay from the end of a stroke to the time at which the MIDI message leaves the host. The end of the stroke is taken from a reference segmentation of the same speed signal with zero-phase smoothing. The median delay of the segmentation is 80\,ms. It is 30\,ms for strokes that end in a stop and 110\,ms for strokes that continue into the next one, whose end is known only when the speed rises again. The Bluetooth transport above its minimum, the resampling, and the computation of the token and of the chord add 17\,ms, which gives 97\,ms from the end of the stroke to the chord. The 95th percentiles of the two parts are 140\,ms and 27\,ms. Accents and continuous controllers do not depend on the segmentation, and they are sent 14\,ms after the sensor sample that triggers them.
+
+For comparison, Wessel and Wright~\cite{Wessel2002} recommend a latency of 10\,ms for intimate control, and a delay of 20\,ms already reduces the perceived quality of a percussive instrument~\cite{Jack2018}. The continuous layers are close to this range, while the chords are slower, mostly because of the segmentation rule. These measurements stop at the MIDI output and include neither the minimum transport delay of each glove, which the host cannot observe, nor the audio output of the synthesizer.
+
+\subsection{Chord Mapping}
+\label{sec:res-harmony}
+
+% The consistency of the tokens carries over to the music (Fig.~\ref{fig:music}). Chord strings (with inversion, relative to the key) reached a 1-NN accuracy of 0.88--0.92
+% against a chance of 0.28--0.31: repeated sequences return as near-identical progressions, also after a modulation (Fig.~\ref{fig:music}a). Root motion between consecutive chords followed common-practice preferences with $Q$ = 0.72--0.75. The tonic sounded after 98--99\,\% of the rests between sequences in Perform, Perform + learn, and Teach. In Teach on a fresh space the share was 60\,\%, because the system stays silent during the first 96 strokes, so rests in that span cannot resolve. The four voices move 11.7--16.6 semitones in total per chord change.
+Table~\ref{tab:mapping} evaluates the three terms of Eq.~\eqref{eq:chords}. The assignment is computed from the training recordings with the full objective, with one term removed, and at random, and it is applied to the tokens of the twelve evaluation performances in Perform mode. With the full objective, a performance sounds almost all of the 17 chords, and the entropy of its chords is 0.90 of the entropy of its tokens, i.e. the harmony keeps most of the distinctions made by the tokens. Its progressions also score well above those of a random assignment. Each term is needed for one of these properties. When the progression term is removed, the score falls to the level of a random assignment. Removing the crowding term raises the score, but the tokens then share 9 chords and the harmony loses a third of their information. Without the color term, most of the tokens with fewer than eight training strokes receive a seventh or borrowed chord. On the six systematic performances, the sequences of chords, including the inversion, identify the choreographed sequence with a nearest-neighbor accuracy of at least 0.97 in the four modes, and in Perform mode 19\,\% of the strokes do not change the chord. We did not evaluate how performers or listeners perceive the music.
+
+\begin{table}[t]
+\centering
+\caption{Chord assignment computed on the training recordings with the full objective of Eq.~\eqref{eq:chords}, with one term removed, and at random (200 draws), scored on the twelve evaluation performances (mean $\pm$ standard deviation). Chords: distinct chords sounded, of 17. Information: entropy of the chords divided by that of the tokens. Progression: mean score $Q$ of consecutive strokes with different chords. Rare tokens: share of the tokens with fewer than eight training strokes on a seventh or borrowed chord.}
+\label{tab:mapping}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lcccc}
+\toprule
+Assignment & Chords & Information $\uparrow$ & Progression $\uparrow$ & Rare tokens $\downarrow$ \\
+\midrule
+Full objective & $15.8\pm0.1$ & $0.90\pm0.02$ & $0.77\pm0.01$ & 0\,\% \\
+Without $H$ & $17.0\pm0.1$ & $0.90\pm0.03$ & $0.58\pm0.01$ & 0\,\% \\
+Without $U$ & $9.1\pm0.3$  & $0.68\pm0.01$ & $0.83\pm0.02$ & 0\,\% \\
+Without $V$ & $16.4\pm0.2$ & $0.91\pm0.01$ & $0.77\pm0.02$ & 62\,\% \\
+Random                     & $12.8\pm0.2$ & $0.79\pm0.00$ & $0.56\pm0.00$ & 65\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% \paragraph{A repeatable movement vocabulary.}
+% The tokens behave as a stable, data-driven alphabet of the performer's movement vocabulary. Repetitions of a sequence are spelled almost identically within a performance, from its first repetitions, and across performances, and the spelling carries information that stroke count and duration do not.
+% Table~\ref{tab:strings} shows what the alphabet captures: the three repeated \texttt{f} of sequence A mark three similar sub-movements. The first token is shared by all sequences because every sequence begins by leaving the same rest pose, and repetitions differ mostly by one or two tokens.
+%
+% \paragraph{Learning in live performance.}
+% The adaptive modes make a prior recording session optional. Starting from an empty vocabulary, or even without a movement space, the system reached the sequence consistency of the trained tokens within a
+% single performance, fitting a fresh movement space in 0.7\,s once 96 strokes were available. Trained tokens remain preferable when the music should follow the choreography at the level of single sub-movements: they keep a richer alphabet and the strongest position purity, whereas alphabets grown during the performance are coarser and share tokens across positions. Adapting trained tokens during the performance (Perform~+~learn) added a few tokens without degrading the existing ones.
+%
+% \paragraph{From tokens to harmony.}
+% Since chords follow from the tokens and from the rests, the consistency of the tokens becomes musical repetition: the same sequence returns as the same progression, rests close sequences on the tonic, and the harmonic syntax is musically sound. Harmonic richness comes from the placement stage without changing the tokens: with the chord set and the placement of Eq.~\eqref{eq:chords}, a performance with trained tokens sounded 15.2--15.3 of the 17 chords, and about half of its chord changes were seventh or borrowed chords.
+%
+% \paragraph{Latency.}
+% The latency budget separates responses that follow the movement continuously from responses that need the whole stroke. Controllers and accents articulate the movement continuously and at each sharp stop, so they skip segmentation. Chords identify strokes and must wait until a stroke is complete, so most of their delay is the segmentation decision, not host processing. Strokes that end in a stop, the characteristic articulation of tutting, are answered after about 47\,ms. Strokes that flow into the next one are answered once the next one starts. Lower chord latency therefore depends on the segmentation rule, for example confirming earlier a sharp deceleration, rather than on faster communication or computation.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+% We presented TEMLIM, a real-time interface that learns a vocabulary of motion tokens from unlabeled wearable sensor data and uses it to steer harmony during a live performance. On tutting performances, token strings retrieved the danced sequence with 0.90--0.92 nearest-neighbor accuracy in all four modes, including online motion vocabulary growth without a trained model, and repeated sequences returned as near-identical chord progressions. TEMLI supports human--AI co-creation of music and dance in live interactive performance. The performer chooses what to dance and when to hold still. The system decides when a movement has recurred, which chord it receives, and when a rest becomes a cadence or a key change. The music therefore comes from embodied performance: it is shaped by the dancer's movement and by the system's response, and the dancer hears that response and can adapt to it while dancing.
+%
+% All recordings come from one performer and one dance style, and we did not measure how performers or listeners experience the music. Future work will record more dancers and styles, consolidate tokens into words and longer phrases, and study with dancers how they share control with the system on stage.
+We presented TEMLIM, a real-time system that learns a vocabulary of motion tokens from unlabeled wearable sensor data and maps it to music. On tutting performances, the tokens were consistent enough to identify choreographed sequences with and without rests, and the vocabulary could be built or extended during the performance. The chord assignment kept most of the information of the tokens while favoring common progressions, and chords followed the end of a stroke by about 100\,ms. These results suggest that a vocabulary learned without labels can be consistent enough to serve as the control layer of an embodied musical interface.
+
+The study has several limitations. All recordings come from one performer, who is one of the authors, in one dance style and on one day, and the training and evaluation performances contain the same three sequences. The parameters of the segmentation and the weights of the chord assignment were set by hand on development recordings of the same dance style. The system is therefore fitted to this setting, and the accuracy of 97\% should be read as an upper bound: we expect lower values for other performers, other forms of dance, or new choreographies. The results may also be biased by the performer's knowledge of the system. New material was tested only by withholding one of the three sequences from training. On these recordings, batch clustering methods are slightly more accurate than the online DP-GMM, whose advantage is its ability to grow. The segmentation assumes movements that are separated by stops or by clear changes of speed, which is the case in tutting but may not hold for more continuous dance styles. The latency was measured up to the MIDI output, without the audio output. Finally, we did not study how performers experience the instrument, and in particular whether they can learn which movement triggers which chord. In future work, we will record more performers and styles, group tokens into longer units, and study the interaction with dancers on stage.
+
+\clearpage
+\bibliographystyle{splncs04}
+\bibliography{ref_v2}
+
+% ---- bibliography of the submitted version, written to ref_v2.bib when the file is compiled
+\begin{filecontents*}[overwrite]{ref_v2.bib}
+% References cited in main.tex.
+
+@article{Assayag2004,
+  author = {G{\'e}rard Assayag and Shlomo Dubnov},
+  title = {Using Factor Oracles for Machine Improvisation},
+  journal = {Soft Computing},
+  year = {2004},
+  volume = {8},
+  number = {9},
+  pages = {604--610},
+  doi = {10.1007/s00500-004-0385-4}
+}
+
+@article{Cohn1998,
+  author = {Richard Cohn},
+  title = {Introduction to Neo-{Riemannian} Theory: A Survey and a Historical Perspective},
+  journal = {Journal of Music Theory},
+  year = {1998},
+  volume = {42},
+  number = {2},
+  pages = {167--180},
+  doi = {10.2307/843871}
+}
+
+@inproceedings{Fiebrink2009,
+  author = {Fiebrink, Rebecca and Trueman, Dan and Cook, Perry R.},
+  title = {A Meta-Instrument for Interactive, On-the-Fly Machine Learning},
+  booktitle = {Proceedings of the International Conference on New Interfaces for Musical Expression},
+  pages = {280--285},
+  year = {2009},
+  doi = {10.5281/zenodo.1177513},
+  url = {https://nime.org/proc/nime2009_fiebrink/},
+}
+
+@inproceedings{Fiebrink2011,
+  author = {Rebecca Fiebrink and Perry R. Cook and Daniel Trueman},
+  title = {Human model evaluation in interactive supervised learning},
+  year = {2011},
+  pages = {147--156},
+  doi = {10.1145/1978942.1978965},
+  booktitle = {Proceedings of the SIGCHI Conference on Human Factors in Computing Systems},
+  publisher = {Association for Computing Machinery},
+}
+
+@article{Fod2002,
+  author = {Ajo Fod and Maja J. Matari{\'c} and Odest Chadwicke Jenkins},
+  title = {Automated Derivation of Primitives for Movement Classification},
+  journal = {Autonomous Robots},
+  year = {2002},
+  volume = {12},
+  number = {1},
+  pages = {39--54},
+  doi = {10.1023/A:1013254724861}
+}
+
+@article{Hunt2002,
+  author = {Andy Hunt and Marcelo M. Wanderley},
+  title = {Mapping performer parameters to synthesis engines},
+  journal = {Organised Sound},
+  year = {2002},
+  volume = {7},
+  number = {2},
+  pages = {97--108},
+  doi = {10.1017/S1355771802002030},
+}
+
+@article{Kulic2009,
+  author = {Dana Kuli{\'c} and Wataru Takano and Yoshihiko Nakamura},
+  title = {Online Segmentation and Clustering From Continuous Observation of Whole Body Motions},
+  journal = {IEEE Transactions on Robotics},
+  year = {2009},
+  volume = {25},
+  number = {5},
+  pages = {1158--1166},
+  doi = {10.1109/TRO.2009.2026508}
+}
+
+@article{Kulic2012,
+  author = {Dana Kuli{\'c} and Christian Ott and Dongheui Lee and Junichi Ishikawa and Yoshihiko Nakamura},
+  title = {Incremental Learning of Full Body Motion Primitives and Their Sequencing Through Human Motion Observation},
+  journal = {The International Journal of Robotics Research},
+  year = {2012},
+  volume = {31},
+  number = {3},
+  pages = {330--345},
+  doi = {10.1177/0278364911426178}
+}
+
+@inproceedings{Kulis2012,
+  author = {Brian Kulis and Michael I. Jordan},
+  title = {Revisiting k-means: New Algorithms via {Bayesian} Nonparametrics},
+  booktitle = {Proceedings of the 29th International Conference on Machine Learning (ICML)},
+  year = {2012},
+  pages = {513--520},
+  url = {https://arxiv.org/abs/1111.0352}
+}
+
+@article{Mahony2008,
+  author = {Robert Mahony and Tarek Hamel and Jean-Michel Pflimlin},
+  title = {Nonlinear Complementary Filters on the Special Orthogonal Group},
+  journal = {IEEE Transactions on Automatic Control},
+  year = {2008},
+  volume = {53},
+  number = {5},
+  pages = {1203--1218},
+  doi = {10.1109/TAC.2008.923738},
+}
+
+@inproceedings{Mendoza2023,
+  author = {Mendoza Garay, Juan Ignacio},
+  title = {The Rearranger Ball: Delayed Gestural Control of Musical Sound using Online Unsupervised Temporal Segmentation},
+  booktitle = {Proceedings of the International Conference on New Interfaces for Musical Expression},
+  year = {2023},
+  doi = {10.5281/zenodo.11189133},
+  pages = {142--146},
+}
+
+@inproceedings{Mitchell2012,
+  author = {Thomas Mitchell and Sebastian Madgwick and Imogen Heap},
+  title = {Musical Interaction with Hand Posture and Orientation: A Toolbox of Gestural Control Mechanisms},
+  booktitle = {Proceedings of the International Conference on New Interfaces for Musical Expression},
+  year = {2012},
+  doi = {10.5281/zenodo.1180543},
+  pages = {35--38},
+}
+
+@inproceedings{Murray-Browne2021,
+  author = {Tim Murray-Browne and Panagiotis Tigas},
+  title = {Latent Mappings: Generating Open-Ended Expressive Mappings Using Variational Autoencoders},
+  year = {2021},
+  booktitle = {Proceedings of the International Conference on New Interfaces for Musical Expression},
+  doi = {10.21428/92fbeb44.9d4bcd4b},
+  url = {https://nime.pubpub.org/pub/latent-mappings/release/1},
+}
+
+@inproceedings{Panariello2026,
+  author = {Claudio Panariello and Ken D{\'e}guernel},
+  title = {{OTIAC}: Co-Improvising With a Musical Agent in a Feedback-Based Guitar Performance},
+  booktitle = {Proceedings of the International Conference on New Interfaces for Musical Expression},
+  year = {2026},
+  pages = {276--285},
+  doi = {10.5281/zenodo.20784123},
+  url = {https://nime.org/proc/nime2026_33/},
+}
+
+@inproceedings{Scurto2017,
+  author = {Hugo Scurto and Fr{\'e}d{\'e}ric Bevilacqua and Jules Fran{\c{c}}oise},
+  title = {Shaping and Exploring Interactive Motion-Sound Mappings Using Online Clustering Techniques},
+  booktitle = {Proceedings of the International Conference on New Interfaces for Musical Expression},
+  year = {2017},
+  doi = {10.5281/zenodo.1176270},
+  pages = {410--415},
+}
+
+@article{Tymoczko2006,
+  author = {Dmitri Tymoczko},
+  title = {The Geometry of Musical Chords},
+  journal = {Science},
+  year = {2006},
+  volume = {313},
+  number = {5783},
+  pages = {72--74},
+  doi = {10.1126/science.1126287}
+}
+
+@article{Wessel2002,
+  author = {David Wessel and Matthew Wright},
+  title = {Problems and prospects for intimate musical control of computers},
+  journal = {Computer Music Journal},
+  year = {2002},
+  volume = {26},
+  number = {3},
+  pages = {11--22},
+  doi = {10.1162/014892602320582945},
+}
+
+@misc{CLIP2027,
+  author = {{CLIP Workshop Organizers}},
+  title = {Creative {AI} for Live Interactive Performances: 2nd International Workshop at {AAAI}},
+  year = {2026},
+  url = {https://sites.google.com/view/clip27/home},
+  note = {Workshop website; accessed 8 November 2026}
+}
+
+@inproceedings{Benford2024,
+  author = {Benford, Steve and Amerotti, Marco and Sturm, Bob L. T. and Martinez Avila, Juan},
+  title = {Negotiating Autonomy and Trust when Performing with an {AI} Musician},
+  year = {2024},
+  doi = {10.1145/3686038.3686040},
+  booktitle = {Proceedings of the Second International Symposium on Trustworthy Autonomous Systems},
+  publisher = {Association for Computing Machinery},
+  pages = {1--10},
+  note = {Article 6},
+}
+
+@inproceedings{Tanaka2019,
+  author = {Atau Tanaka and Balandino {Di Donato} and Michael Zbyszy{\'n}ski and Geert Roks},
+  title = {Designing Gestures for Continuous Sonic Interaction},
+  booktitle = {Proceedings of the International Conference on New Interfaces for Musical Expression},
+  year = {2019},
+  pages = {180--185},
+  url = {https://nime.org/proceedings/2019/nime2019_paper036.pdf},
+}
+
+@misc{Jeyaraj2025,
+  author = {Rathinaraja Jeyaraj and Barathi Subramanian and Kapilya Gangadharan and Anand Paul},
+  title = {{Gesture2Music}: A Low-Latency Real-Time Framework for Continuous Gesture-Driven Music Generation},
+  year = {2026},
+  howpublished = {arXiv preprint arXiv:2511.00793v2},
+  url = {https://arxiv.org/abs/2511.00793v2},
+}
+
+@inproceedings{Tahiroglu2026,
+  author = {Koray Tahiro{\u{g}}lu and Mikael Hokkanen and Ariana Marta},
+  title = {Human-in-the-Loop: Crossmodal {AI} Alignment between Movement and Audio Latent Spaces for Expressive Sonification in Dance Performance},
+  booktitle = {Proceedings of the International Conference on New Interfaces for Musical Expression},
+  year = {2026},
+  pages = {936--943},
+  doi = {10.5281/zenodo.20784352},
+  url = {https://nime.org/proc/nime2026_113/},
+}
+
+@misc{Chen2026,
+  author = {Zhixing Chen and Cheng-Zhi Anna Huang},
+  title = {Encypher: Shared Agency and Social Presence in Collaborative Music Generation for Dance Cyphers},
+  year = {2026},
+  howpublished = {arXiv preprint arXiv:2609.18062},
+  url = {https://arxiv.org/abs/2609.18062},
+}
+
+@inproceedings{Assayag2006,
+  author = {G{\'e}rard Assayag and Georges Bloch and Marc Chemillier and Arshia Cont and Shlomo Dubnov},
+  title = {{OMax} Brothers: A Dynamic Topology of Agents for Improvization Learning},
+  booktitle = {Proceedings of the 1st ACM Workshop on Audio and Music Computing Multimedia},
+  year = {2006},
+  pages = {125--132},
+  doi = {10.1145/1178723.1178742},
+}
+
+@inproceedings{Bevilacqua2010,
+  author = {Fr{\'e}d{\'e}ric Bevilacqua and Bruno Zamborlin and Anthony Sypniewski and Norbert Schnell and Fabrice Gu{\'e}dy and Nicolas Rasamimanana},
+  title = {Continuous Realtime Gesture Following and Recognition},
+  booktitle = {Gesture in Embodied Communication and Human-Computer Interaction, GW 2009},
+  series = {Lecture Notes in Computer Science},
+  volume = {5934},
+  pages = {73--84},
+  publisher = {Springer},
+  year = {2010},
+  doi = {10.1007/978-3-642-12553-9_7},
+}
+
+@inproceedings{Caramiaux2013,
+  author = {Baptiste Caramiaux and Atau Tanaka},
+  title = {Machine Learning of Musical Gestures},
+  booktitle = {Proceedings of the International Conference on New Interfaces for Musical Expression},
+  year = {2013},
+  pages = {513--518},
+  url = {https://nime.org/proceedings/2013/nime2013_84.pdf},
+}
+
+@article{Caramiaux2015,
+  author = {Caramiaux, Baptiste and Montecchio, Nicola and Tanaka, Atau and Bevilacqua, Fr{\'e}d{\'e}ric},
+  title = {Adaptive gesture recognition with variation estimation for interactive systems},
+  year = {2014},
+  journal = {ACM Transactions on Interactive Intelligent Systems},
+  volume = {4},
+  doi = {10.1145/2643204},
+  number = {4},
+  month = dec,
+  note = {Article 18},
+  pages = {1--34},
+}
+
+@article{Ermshaus2024,
+  author = {Arik Ermshaus and Patrick Sch{\"a}fer and Ulf Leser},
+  title = {Raising the {ClaSS} of Streaming Time Series Segmentation},
+  year = {2024},
+  journal = {Proceedings of the VLDB Endowment},
+  volume = {17},
+  pages = {1953--1966},
+  doi = {10.14778/3659437.3659450},
+  number = {8},
+}
+
+@article{Francoise2018,
+  author = {Jules Fran{\c{c}}oise and Fr{\'e}d{\'e}ric Bevilacqua},
+  title = {Motion-Sound Mapping through Interaction: An Approach to User-Centered Design of Auditory Feedback Using Machine Learning},
+  journal = {ACM Transactions on Interactive Intelligent Systems},
+  year = {2018},
+  volume = {8},
+  number = {2},
+  note = {Article 16},
+  doi = {10.1145/3211826},
+}
+
+@article{Gharghabi2018,
+  author = {Shaghayegh Gharghabi and Chin Chia Michael Yeh and Yifei Ding and Wei Ding and Paul Hibbing and Samuel LaMunion and Andrew Kaplan and Scott E. Crouter and Eamonn Keogh},
+  title = {Domain agnostic online semantic segmentation for multi-dimensional time series},
+  year = {2019},
+  journal = {Data Mining and Knowledge Discovery},
+  volume = {33},
+  pages = {96--130},
+  doi = {10.1007/s10618-018-0589-3},
+  number = {1},
+  note = {Published online in 2018},
+}
+
+@inproceedings{Gillian2011,
+  author = {Nicholas Gillian and R. Benjamin Knapp and Sile O'Modhrain},
+  title = {Recognition of Multivariate Temporal Musical Gestures Using N-Dimensional Dynamic Time Warping},
+  booktitle = {Proceedings of the International Conference on New Interfaces for Musical Expression},
+  year = {2011},
+}
+
+@article{Haresamudram2024,
+  author = {Harish Haresamudram and Irfan Essa and Thomas Pl{\"o}tz},
+  title = {Towards Learning Discrete Representations via Self-Supervision for Wearables-Based Human Activity Recognition},
+  year = {2024},
+  journal = {Sensors},
+  volume = {24},
+  doi = {10.3390/s24041238},
+  number = {4},
+  pages = {1238},
+}
+
+@inproceedings{Jeremic2026,
+  author = {Jeremic, Marko and van Troyer, Akito},
+  title = {{e-baton}: Recognising Conducting Gestures with Machine Learning},
+  year = {2026},
+  pages = {1313--1316},
+  doi = {10.5281/zenodo.20784495},
+  booktitle = {Proceedings of the International Conference on New Interfaces for Musical Expression},
+  url = {https://zenodo.org/records/20784495},
+}
+
+@inproceedings{Jourdan2023,
+  author = {Th{\'e}o Jourdan and Baptiste Caramiaux},
+  title = {Machine Learning for Musical Expression: A Systematic Literature Review},
+  booktitle = {Proceedings of the International Conference on New Interfaces for Musical Expression},
+  year = {2023},
+  url = {https://hal.science/hal-04075492/},
+}
+
+@article{Mendoza2022,
+  author = {Mendoza Garay, Juan Ignacio},
+  title = {Segmentation boundaries in accelerometer data of arm motion induced by music: Online computation and perceptual assessment},
+  journal = {Human Technology},
+  year = {2022},
+  volume = {18},
+  number = {3},
+  pages = {250--266},
+  doi = {10.14254/1795-6889.2022.18-3.4},
+}
+
+@article{Pachet2003,
+  author = {Fran{\c{c}}ois Pachet},
+  title = {The {Continuator}: Musical Interaction with Style},
+  journal = {Journal of New Music Research},
+  year = {2003},
+  volume = {32},
+  number = {3},
+  pages = {333--341},
+  doi = {10.1076/jnmr.32.3.333.16861},
+}
+
+@article{Rohrer2003,
+  author = {Brandon Rohrer and Neville Hogan},
+  title = {Avoiding Spurious Submovement Decompositions: A Globally Optimal Algorithm},
+  journal = {Biological Cybernetics},
+  year = {2003},
+  volume = {89},
+  number = {3},
+  pages = {190--199}
+}
+
+@article{Sammon1969,
+  author = {John W. Sammon},
+  title = {A Nonlinear Mapping for Data Structure Analysis},
+  journal = {IEEE Transactions on Computers},
+  year = {1969},
+  volume = {C-18},
+  number = {5},
+  pages = {401--409},
+  doi = {10.1109/T-C.1969.222678}
+}
+
+@inproceedings{Smith2012,
+  author = {Benjamin D. Smith and Guy E. Garnett},
+  title = {Unsupervised Play: Machine Learning Toolkit for {Max}},
+  booktitle = {Proceedings of the International Conference on New Interfaces for Musical Expression},
+  year = {2012},
+}
+
+@misc{Tarale2026,
+  author = {Prithviraj Tarale and Kiet Chu and Abhishek Varghese and Kai-Chun Liu and Maxwell A. Xu and Mohit Iyyer and Sunghoon I. Lee},
+  title = {Bio-Inspired Self-Supervised Learning for Wrist-worn Accelerometer Data},
+  year = {2026},
+  howpublished = {arXiv preprint arXiv:2603.10961v2},
+  url = {https://arxiv.org/abs/2603.10961v2},
+}
+
+@article{Zhou2013,
+  author = {Zhou, Feng and De la Torre, Fernando and Hodgins, Jessica K.},
+  title = {Hierarchical aligned cluster analysis for temporal clustering of human motion},
+  year = {2013},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume = {35},
+  pages = {582--596},
+  doi = {10.1109/tpami.2012.137},
+  number = {3},
+}
+
+% ---- added for the Method section (19 Nov 2026) ----
+@book{Schoenberg1954,
+  author = {Arnold Schoenberg},
+  title = {Structural Functions of Harmony},
+  publisher = {Norton},
+  address = {New York},
+  year = {1954}
+}
+
+@article{Meeus2000,
+  author = {Nicolas Mee{\`u}s},
+  title = {Toward a Post-{Schoenbergian} Grammar of Tonal and Pre-tonal Harmonic Progressions},
+  journal = {Music Theory Online},
+  year = {2000},
+  volume = {6},
+  number = {1},
+  url = {https://www.mtosmt.org/issues/mto.00.6.1/mto.00.6.1.meeus.html}
+}
+
+@article{Pachet2001,
+  author = {Fran{\c{c}}ois Pachet and Pierre Roy},
+  title = {Musical Harmonization with Constraints: A Survey},
+  journal = {Constraints},
+  year = {2001},
+  volume = {6},
+  number = {1},
+  pages = {7--19}
+}
+
+@inproceedings{Holland2009,
+  author = {Simon Holland and Paul Marshall and Jon Bird and Sheep Dalton and Richard Morris and Nadia Pantidi and Yvonne Rogers and Andy Clark},
+  title = {Running up {Blueberry Hill}: Prototyping Whole Body Interaction in {Harmony Space}},
+  booktitle = {Proceedings of the 3rd International Conference on Tangible and Embedded Interaction (TEI)},
+  year = {2009},
+  pages = {93--98},
+  doi = {10.1145/1517664.1517690}
+}
+
+@inproceedings{Sennrich2016,
+  author = {Rico Sennrich and Barry Haddow and Alexandra Birch},
+  title = {Neural Machine Translation of Rare Words with Subword Units},
+  booktitle = {Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics (ACL)},
+  year = {2016},
+  pages = {1715--1725},
+  doi = {10.18653/v1/P16-1162}
+}
+
+@inproceedings{Jiang2023,
+  author = {Biao Jiang and Xin Chen and Wen Liu and Jingyi Yu and Gang Yu and Tao Chen},
+  title = {{MotionGPT}: Human Motion as a Foreign Language},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume = {36},
+  year = {2023}
+}
+
+@article{Lakhotia2021,
+  author = {Kushal Lakhotia and Eugene Kharitonov and Wei-Ning Hsu and Yossi Adi and Adam Polyak and Benjamin Bolte and Tu-Anh Nguyen and Jade Copet and Alexei Baevski and Abdelrahman Mohamed and Emmanuel Dupoux},
+  title = {On Generative Spoken Language Modeling from Raw Audio},
+  journal = {Transactions of the Association for Computational Linguistics},
+  year = {2021},
+  volume = {9},
+  pages = {1336--1354},
+  doi = {10.1162/tacl_a_00430}
+}
+
+@inproceedings{Cook2001,
+  author = {Perry R. Cook},
+  title = {Principles for Designing Computer Music Controllers},
+  booktitle = {Proceedings of the International Conference on New Interfaces for Musical Expression},
+  year = {2001},
+  pages = {3--6},
+  doi = {10.5281/zenodo.1176358},
+}
+
+@misc{Caillon2021,
+  author = {Antoine Caillon and Philippe Esling},
+  title = {{RAVE}: A Variational Autoencoder for Fast and High-Quality Neural Audio Synthesis},
+  year = {2021},
+  howpublished = {arXiv preprint arXiv:2111.05011},
+  url = {https://arxiv.org/abs/2111.05011},
+}
+
+@article{Wang2011,
+  author = {Lianming Wang and David B. Dunson},
+  title = {Fast {Bayesian} Inference in {Dirichlet} Process Mixture Models},
+  journal = {Journal of Computational and Graphical Statistics},
+  volume = {20},
+  number = {1},
+  pages = {196--216},
+  year = {2011},
+  doi = {10.1198/jcgs.2010.07081},
+}
+
+@article{Jack2018,
+  author = {Robert H. Jack and Adib Mehrabi and Tony Stockman and Andrew McPherson},
+  title = {Action-sound Latency and the Perceived Quality of Digital Musical Instruments},
+  journal = {Music Perception},
+  volume = {36},
+  number = {1},
+  pages = {109--128},
+  year = {2018},
+  doi = {10.1525/mp.2018.36.1.109},
+}
+
+@article{Fox2014,
+  author = {Emily B. Fox and Michael C. Hughes and Erik B. Sudderth and Michael I. Jordan},
+  title = {Joint Modeling of Multiple Time Series via the Beta Process with Application to Motion Capture Segmentation},
+  journal = {The Annals of Applied Statistics},
+  volume = {8},
+  number = {3},
+  pages = {1281--1313},
+  year = {2014},
+  doi = {10.1214/14-AOAS742},
+}
+
+@article{Lin2016,
+  author = {Jonathan Feng-Shun Lin and Michelle Karg and Dana Kuli{\'c}},
+  title = {Movement Primitive Segmentation for Human Motion Modeling: A Framework for Analysis},
+  journal = {IEEE Transactions on Human-Machine Systems},
+  volume = {46},
+  number = {3},
+  pages = {325--339},
+  year = {2016},
+  doi = {10.1109/THMS.2015.2493536},
+}
+
+@inproceedings{Minnen2006,
+  author = {David Minnen and Thad Starner and Irfan Essa and Charles Isbell},
+  title = {Discovering Characteristic Actions from On-Body Sensor Data},
+  booktitle = {10th IEEE International Symposium on Wearable Computers},
+  pages = {11--18},
+  year = {2006},
+  doi = {10.1109/ISWC.2006.286337},
+}
+
+@inproceedings{Liu2019,
+  author = {Lucas Liu and Duri Long and Swar Gujrania and Brian Magerko},
+  title = {Learning Movement through Human-Computer Co-Creative Improvisation},
+  booktitle = {Proceedings of the 6th International Conference on Movement and Computing},
+  pages = {1--8},
+  year = {2019},
+  doi = {10.1145/3347122.3347127},
+}
+
+@misc{Li2021,
+  author = {Kenneth Li and Xiao Sun and Zhirong Wu and Fangyun Wei and Stephen Lin},
+  title = {Towards Tokenized Human Dynamics Representation},
+  year = {2021},
+  howpublished = {arXiv:2111.11433},
+}
+
+@misc{Cai2025,
+  author = {Zhuodi Cai and Ziyu Xu and Juan Pampin},
+  title = {Human-Machine Ritual: Synergic Performance through Real-Time Motion Recognition},
+  year = {2025},
+  howpublished = {arXiv:2511.02351},
+}
+
+@article{Caramiaux2012,
+  author = {Baptiste Caramiaux and Marcelo M. Wanderley and Fr{\'e}d{\'e}ric Bevilacqua},
+  title = {Segmenting and Parsing Instrumentalists' Gestures},
+  journal = {Journal of New Music Research},
+  volume = {41},
+  number = {1},
+  pages = {13--29},
+  year = {2012},
+  doi = {10.1080/09298215.2011.643314},
+}
+
+@article{Conte2004,
+  author = {Donatello Conte and Pasquale Foggia and Carlo Sansone and Mario Vento},
+  title = {Thirty Years of Graph Matching in Pattern Recognition},
+  journal = {International Journal of Pattern Recognition and Artificial Intelligence},
+  volume = {18},
+  number = {3},
+  pages = {265--298},
+  year = {2004},
+  doi = {10.1142/S0218001404003228},
+}
+\end{filecontents*}
+
+\end{document}
