@@ -1,42 +1,36 @@
-# CLIP 2027 manuscript: figures, tables and numbers
+# Paper-specific analyses
 
-Scripts behind the manuscript "Movement Tokenization and Structure-Preserving Harmonic Mapping for Embodied Digital
-Musical Interfaces" (CLIP workshop at AAAI-27, submitted on 28 November 2026), in addition to
-`experiments/paper_results.py`, `paper_tables.py` and `paper_figures.py`. Figure and table numbers are those of the
-submitted version.
+These scripts produce additional paper figures, tables and analyses beyond `experiments/paper_results.py`,
+`paper_tables.py` and `paper_figures.py`. Figure and table numbers refer to the current manuscript.
 
-Every script reads the recordings in `data/library/` and the replays that `python -m temlim results` stores in
-`results/paper/results/`. Everything they write goes to `results/clip27/`, which git ignores like the other results.
-Run them from the repository root.
+The final PDFs are in [`paper/figures/`](../../paper/figures/). The two scripted figures can be regenerated directly
+from the pinned replay inputs in [`paper/replays/`](../../paper/replays/) without rerunning the model. Other analyses
+use the full replay set produced by `python -m temlim results`. Generated files go under `results/clip27/`, which is
+git-ignored. Run commands from the repository root.
 
 ## Figures of the manuscript
 
 | Fig. | File | Content | Where it comes from |
 |---|---|---|---|
-| 1 | `Diagram.pdf` | system overview | Assembled by hand in PowerPoint. Its four data panels (speed, descriptor, clusters, posterior) are the plots that `experiments/method_figure.py` describes. The equation numbers printed on it are replaced in the LaTeX source by a TikZ overlay. |
-| 2 | `strokes.pdf` | stroke segmentation on one performance | A Matplotlib figure of 27 November. No script of this repository writes it at the commit this folder was added on. |
-| 3 | `excerpt.pdf` | from movement to music on a 20 s excerpt | **`make_figures.py excerpt`**. It uses `fig_pipeline` from `experiments/paper_figures.py` (the former `fig1_pipeline`) and relabels the row "letter" as "token". |
-| 4 | `separability.pdf` | three occurrences of each sequence from the mixed section, illustrating separation by tokens | **`make_figures.py separability`** |
+| 1 | `Diagram.pdf` | system overview | Hand-assembled figure; its speed, descriptor, clusters and posterior panels are based on `experiments/method_figure.py`. |
+| 2 | `strokes.pdf` | stroke segmentation on one performance | Final supplied figure; no generator is included in this repository. |
+| 3 | `excerpt.pdf` | from movement to music on a 20 s excerpt | **`make_figures.py excerpt`**, using `fig_pipeline` from `experiments/paper_figures.py` and relabeling "letter" as "token". |
+| 4 | `separability.pdf` | three occurrences of each sequence from one mixed section and distances across performances | **`make_figures.py separability`** |
 
 ```
-python -B experiments/clip27/make_figures.py                  # both, into results/clip27/figures/ (PDF and PNG)
-python -B experiments/clip27/make_figures.py separability     # one of them
+python -B experiments/clip27/make_figures.py
+python -B experiments/clip27/make_figures.py separability
 ```
 
-Both figures are drawn from the stored replays in a few seconds, nothing is recomputed.
+Both commands use the pinned snapshot by default and write PDFs and PNG previews to `results/clip27/figures/`.
+To use replays from a fresh full analysis instead, pass `--results-dir results/paper/results`.
 
-Font sizes, for the camera-ready version:
+Both generated figures run an automatic PDF lettering-size check. The excerpt is included at `1.5\linewidth`; the
+separability figure is included at `\linewidth`. The source uses 6.5 pt text and verifies the final printed size.
+The separability panel shows three occurrences per sequence; its histogram uses all eligible pairs from the six spaced
+performances and five seeds. Its grayscale levels and token-cell fit are also checked in the script.
 
-- Fig. 3 takes all its sizes from `experiments/paper_figures.py`: the `plt.rcParams.update` block near the top
-  (`font.size`, `axes.labelsize`, `legend.fontsize`, `xtick.labelsize`, `ytick.labelsize`) and the explicit
-  `fontsize=` arguments inside `fig_pipeline`. The manuscript includes it at `1.5\linewidth`.
-- Fig. 4 uses the same `rcParams` and the explicit `fontsize=` arguments inside `separability()` in `make_figures.py`
-  (5.6 pt for the token letters, 6.4 pt for the labels of panels b and c). Its panels are placed by hand with
-  `fig.add_axes` and the figure is 2.0 in high (`H`), so check for overlaps after changing the sizes. It is included
-  at `\linewidth`, so it is printed at the sizes of the script.
-- Both figures are 4.8 in wide (`W` in `paper_figures.py`), the LNCS text width.
-
-The figures `fig2` to `fig6` of `paper_figures.py` are not in the manuscript.
+Other figures produced by `paper_figures.py` are not part of this manuscript.
 
 ## Tables of the manuscript
 
@@ -68,6 +62,9 @@ The figures `fig2` to `fig6` of `paper_figures.py` are not in the manuscript.
 
 ## Reproducing everything
 
+The camera-ready excerpt and separability figures are the fast path above; their minimal pinned replays are checked
+in. To regenerate the analyses that require every item and run, first recompute the full result set:
+
 ```
 python -m temlim results                                 # results/paper/results/, about 15 min
 python -B experiments/clip27/continuous_decode.py        # 1 min
@@ -76,16 +73,17 @@ python -B experiments/clip27/token_metrics.py            # seconds, after tokeni
 python -B experiments/clip27/heldout_sequence.py         # 10 min
 python -B experiments/clip27/train_without_rests.py      # 6 min
 python -B experiments/clip27/mapping_ablation.py         # seconds
-python -B experiments/clip27/make_figures.py             # seconds
 ```
 
-`continuous_decode.py` also holds the paths and the helpers that the other scripts import.
+`continuous_decode.py` holds the paths and shared helpers imported by the other analyses. The full analysis commands
+read/write under `results/`, not the pinned figure-input directory.
 
-The numbers of the manuscript come from a run of `python -m temlim results` on 27 November 2026 (method fingerprint
-`3710e9f8c455`, macOS, Python 3.10, numpy 1.26, scikit-learn 1.7). On 16 December 2026 every script of this folder
-was run again from here on those stored results: the JSON outputs were identical to the ones behind the submission
-and `excerpt.png` and `separability.png` were identical pixel for pixel. On another machine or with other library
-versions the last digit of a number may differ.
+`paper/replays/results.json` is the published-run snapshot created on 23 November 2026 (method fingerprint
+`28778950f74d`); it is the same result set used for the 27 November paper figures. The current repository fingerprint
+`3710e9f8c455` records the rename-only successor, as noted in [`FREEZE.json`](../../FREEZE.json). The checked-in
+snapshot contains the original `perform` replays for the six spaced performances and five seeds, plus the result
+manifest. Inputs use relative paths; no external project directory is required. Other generated analyses may vary
+slightly with Python and library versions.
 
 ## Not in the manuscript
 

@@ -25,7 +25,7 @@ python -B experiments/prior_size.py paper
 annotated takes of the other workflows (scored). `--dev` runs the same passes on the development recordings,
 leaving one recording out. Every run stores the method fingerprint (`FREEZE.json`) with its results.
 
-## Manuscript (CLIP 2027)
+## Paper-specific analyses
 
-The figures, tables and numbers of the manuscript that the scripts above do not produce come from
-[`clip27/`](clip27/README.md). Its README lists the script behind each figure, table and number of the manuscript.
+The additional paper figures, tables and analyses are documented in [`clip27/`](clip27/README.md). The final figure
+PDFs and the pinned inputs to the two scripted camera-ready figures are in [`../paper/`](../paper/).

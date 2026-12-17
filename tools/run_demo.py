@@ -8,9 +8,9 @@ import os
 import sys
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-os.chdir(HERE)
-sys.path.insert(0, str(HERE))
+ROOT = Path(__file__).resolve().parents[1]
+os.chdir(ROOT)
+sys.path.insert(0, str(ROOT))
 
 # "win": MIDI to loopMIDI (Windows)   "mac": MIDI to the virtual source "TEMLIM" (macOS, CoreMIDI)
 PLATFORM = "win"

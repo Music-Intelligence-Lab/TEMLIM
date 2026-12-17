@@ -19,8 +19,8 @@ dependencies = [
 [project.optional-dependencies]
 ui = ["PyQt6>=6.12", "pyqtgraph>=0.14"]
 live = ["bleak>=2.1"]
-figures = ["matplotlib>=3.10"]
-all = ["PyQt6>=6.12", "pyqtgraph>=0.14", "bleak>=2.1", "matplotlib>=3.10"]
+figures = ["matplotlib>=3.10", "pymupdf>=1.26"]
+all = ["PyQt6>=6.12", "pyqtgraph>=0.14", "bleak>=2.1", "matplotlib>=3.10", "pymupdf>=1.26"]
 
 [project.scripts]
 temlim = "temlim.cli:main"

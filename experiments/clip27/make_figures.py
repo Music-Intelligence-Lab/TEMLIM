@@ -1,5 +1,4 @@
-"""The two figures of the manuscript that are drawn by this folder (the other two, Diagram.pdf and strokes.pdf, are
-the authors' originals, see README.md).
+"""Generate the manuscript figures whose source is scripted in this repository.
 
   excerpt.pdf       Fig. 3, "From movement to music on a 20 s excerpt": experiments/paper_figures.py (fig_pipeline),
                     called unchanged on the stored replays, with the row label "token" instead of "letter"
@@ -7,11 +6,13 @@ the authors' originals, see README.md).
                     from one mixed section, their distance matrix, and within/between distances across all six
                     performances with measured boundaries (stored Perform replays, five seeds)
 
-Both read the replays saved by experiments/paper_results.py; nothing is re-run.
+By default, the figures use the checked-in replays in paper/replays. Nothing is re-run.
 
-Run from the repository root, after `python -m temlim results`:
-  python -B experiments/clip27/make_figures.py [excerpt] [separability]     -> results/clip27/figures/*.pdf, *.png
+Run from the repository root:
+  python -B experiments/clip27/make_figures.py [excerpt] [separability]
+  python -B experiments/clip27/make_figures.py --results-dir results/paper/results
 """
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -30,7 +31,7 @@ from matplotlib.patches import Patch, Rectangle  # noqa: E402
 
 import paper_figures as PF  # noqa: E402  (sets the rcParams shared by all figures of the paper)
 
-RESULTS = CD.PAPER
+RESULTS = CD.ROOT / "paper" / "replays"
 OUT = CD.OUT / "figures"
 OUT.mkdir(parents=True, exist_ok=True)
 INK, MUTED = PF.INK, PF.MUTED
@@ -38,9 +39,7 @@ INK, MUTED = PF.INK, PF.MUTED
 
 def excerpt():
     res = json.loads((RESULTS / "results.json").read_text(encoding="utf-8"))
-    from temlim.library import Library
-    lib = Library(res["provenance"].get("library")) if res["provenance"].get("library") else Library()
-    items = {n: (lib.root / "takes" / n if (lib.root / "takes" / n).is_dir() else n) for n in res["provenance"]["items"]}
+    items = {n: CD.LIBRARY / "takes" / n for n in res["provenance"]["items"]}
     set_ylabel = Axes.set_ylabel
 
     def relabel(self, label, *a, **k):
@@ -211,9 +210,9 @@ def separability(take="Perform_1", seed=0):
 
 
 def check_sizes(pdf, include_frac, floor=6.0, text_w=345.8):
-    import fitz
+    import pymupdf
 
-    with fitz.open(pdf) as doc:
+    with pymupdf.open(pdf) as doc:
         page = doc[0]
         scale = include_frac * text_w / page.rect.width
         bad = [(round(span["size"] * scale, 1), span["text"].strip())
@@ -223,8 +222,21 @@ def check_sizes(pdf, include_frac, floor=6.0, text_w=345.8):
     assert 0.97 <= scale <= 1.06 and not bad
 
 
-if __name__ == "__main__":
-    which = sys.argv[1:] or ["excerpt", "separability"]
+def main():
+    global RESULTS
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("figures", nargs="*", choices=("excerpt", "separability"))
+    parser.add_argument("--results-dir", type=Path, default=RESULTS,
+                        help="directory with results.json and runs/ (default: checked-in paper/replays)")
+    args = parser.parse_args()
+
+    RESULTS = args.results_dir.resolve()
+    if not (RESULTS / "results.json").is_file() or not (RESULTS / "runs").is_dir():
+        parser.error(f"{RESULTS} must contain results.json and runs/")
+    CD.PAPER = RESULTS
+    CD.RUNS = RESULTS / "runs"
+
+    which = args.figures or ["excerpt", "separability"]
     if "excerpt" in which:
         excerpt()
     if "separability" in which:
@@ -232,3 +244,7 @@ if __name__ == "__main__":
     for name, frac in (("excerpt", 1.5), ("separability", 1.0)):
         if name in which:
             check_sizes(OUT / f"{name}.pdf", frac)
+
+
+if __name__ == "__main__":
+    main()
