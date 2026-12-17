@@ -24,3 +24,8 @@ python -B experiments/prior_size.py paper
 `paper_results.py` needs the kept takes in `data/library/takes/`: the Record takes (training material) and the
 annotated takes of the other workflows (scored). `--dev` runs the same passes on the development recordings,
 leaving one recording out. Every run stores the method fingerprint (`FREEZE.json`) with its results.
+
+## Manuscript (CLIP 2027)
+
+The figures, tables and numbers of the manuscript that the scripts above do not produce come from
+[`clip27/`](clip27/README.md). Its README lists the script behind each figure, table and number of the manuscript.
