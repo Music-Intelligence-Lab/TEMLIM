@@ -16,7 +16,7 @@ segmentation.
 The case study is tutting, a dance style that organizes forearm and finger movement into angular poses and sharp
 stops. The method assumes movement that alternates between sub-movements and stops.
 
-![System overview](results/diagram.png)
+![System overview](docs/diagram.png)
 
 *Sensor data is segmented into strokes, embedded and assigned motion tokens, then mapped to chords. The examples are
 from a short evaluation performance.*
