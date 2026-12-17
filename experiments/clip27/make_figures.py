@@ -3,9 +3,9 @@ the authors' originals, see README.md).
 
   excerpt.pdf       Fig. 3, "From movement to music on a 20 s excerpt": experiments/paper_figures.py (fig_pipeline),
                     called unchanged on the stored replays, with the row label "token" instead of "letter"
-  separability.pdf  Fig. 4, "Separation of the three sequences by their tokens": token sequences of the mixed section
-                    of one performance, their distance matrix, and the distances within and between sequences over
-                    the six performances with measured boundaries (stored Perform replays, five seeds)
+  separability.pdf  Fig. 4, "Separation of the three sequences by their tokens": three occurrences of each sequence
+                    from one mixed section, their distance matrix, and within/between distances across all six
+                    performances with measured boundaries (stored Perform replays, five seeds)
 
 Both read the replays saved by experiments/paper_results.py; nothing is re-run.
 
@@ -59,7 +59,7 @@ def excerpt():
     print("[figure] excerpt")
 
 
-SEQ = {"A": "#0072B2", "B": "#E69F00", "C": "#009E73"}       # colour of a choreographed sequence
+SEQ = {"A": "#000000", "B": "#0072B2", "C": "#E69F00"}       # colour of a choreographed sequence
 SHARED = "#d9d8d2"                                            # token used by more than one sequence
 
 
@@ -83,6 +83,7 @@ def separability(take="Perform_1", seed=0):
     takes = [t for t in CD.TAKES if any(load_structure(t)["spaced"])]
     one = next(t for t in takes if t.name.endswith(take))
     rows = sorted(occ_strings(one, seed, mixed_only=True), key=lambda x: x[0])   # stable: time order inside a sequence
+    rows = [r for q in "ABC" for r in [x for x in rows if x[0] == q][:3]]
     n = len(rows)
     use = {}                                                         # token -> how often each sequence uses it
     for ty, s in occ_strings(one, seed):
@@ -94,19 +95,30 @@ def separability(take="Perform_1", seed=0):
         ty, c = max(use[k].items(), key=lambda x: x[1])
         return SEQ[ty] if c >= 0.8 * sum(use[k].values()) else SHARED
 
+    gray_levels = {}
+    for q, color in SEQ.items():
+        rgb = np.asarray(matplotlib.colors.to_rgb(color)) * 255
+        blended = 0.55 * rgb + 0.45 * 255
+        gray_levels[q] = round(float(np.dot(blended, [0.299, 0.587, 0.114])))
+    assert min(abs(gray_levels[a_] - gray_levels[b_]) for i, a_ in enumerate("ABC")
+               for b_ in "ABC"[i + 1:]) >= 35, gray_levels
+
     H = 2.0
     fig = plt.figure(figsize=(PF.W, H), layout="none")
     a = fig.add_axes([0.055, 0.40, 0.40, 0.50])                      # (a) token sequences
+    token_ax = a
     width = max(len(s) for _, s in rows)
     y, ylab, prev = 0.0, {}, None
+    token_texts = []
     for ty, s in rows:
         if prev is not None and ty != prev:
             y += 0.55
         for j, k in enumerate(s):
             c = colour(k)
-            a.add_patch(Rectangle((j, y), 0.94, 0.9, fc=to_rgba(c, 0.55 if c != SHARED else 1.0), ec="none"))
-            a.text(j + 0.47, y + 0.48, letter_name(k), ha="center", va="center", fontsize=5.6, color=INK,
-                   family="DejaVu Sans Mono")
+            p_ = a.add_patch(Rectangle((j, y), 0.94, 0.9, fc=to_rgba(c, 0.55 if c != SHARED else 1.0), ec="none"))
+            t_ = a.text(j + 0.47, y + 0.48, letter_name(k), ha="center", va="center", fontsize=6.5, color=INK,
+                        family="DejaVu Sans Mono")
+            token_texts.append((t_, p_))
         ylab.setdefault(ty, []).append(y + 0.45)
         prev = ty
         y += 1.0
@@ -148,7 +160,7 @@ def separability(take="Perform_1", seed=0):
     cb = fig.colorbar(im, cax=cax, orientation="horizontal", ticks=[0, 0.5, 1])
     cb.set_label("distance $d$", labelpad=1)
     cb.outline.set_visible(False)
-    cb.ax.tick_params(length=2, pad=2, labelsize=6.4)
+    cb.ax.tick_params(length=2, pad=2, labelsize=6.5)
 
     a = fig.add_axes([0.79, 0.40, 0.195, 0.50])                      # (c) all six performances, five seeds
     within, between = [], []
@@ -164,9 +176,9 @@ def separability(take="Perform_1", seed=0):
     top = a.get_ylim()[1]
     a.set_ylim(0, top * 1.55)
     a.plot([0.03], [top * 1.44], marker="s", ms=3.4, color="#0072B2", ls="")
-    a.text(0.09, top * 1.5, "same\nsequence", color=INK, fontsize=6.4, va="top", ha="left")
+    a.text(0.09, top * 1.5, "same\nsequence", color=INK, fontsize=6.5, va="top", ha="left")
     a.plot([0.535], [top * 1.44], marker="s", ms=3.4, color=MUTED, ls="")
-    a.text(0.595, top * 1.5, "different\nsequences", color=INK, fontsize=6.4, va="top", ha="left")
+    a.text(0.595, top * 1.5, "different\nsequences", color=INK, fontsize=6.5, va="top", ha="left")
     a.set_xlim(0, 1)
     a.set_xticks([0, 0.5, 1])
     a.set_xlabel("distance $d$", labelpad=1)
@@ -174,6 +186,17 @@ def separability(take="Perform_1", seed=0):
     a.spines["left"].set_visible(False)
     a.grid(False)
     PF.tag(a, "c")
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    pitch_pt = token_ax.get_window_extent(renderer).height * 72 / fig.dpi / abs(np.diff(token_ax.get_ylim())[0])
+    assert pitch_pt >= 7.0, f"token row pitch is {pitch_pt:.2f} pt"
+    for text, cell in token_texts:
+        text_box = text.get_window_extent(renderer)
+        cell_box = cell.get_window_extent(renderer)
+        overflow_pt = max(cell_box.x0 - text_box.x0, text_box.x1 - cell_box.x1,
+                          cell_box.y0 - text_box.y0, text_box.y1 - cell_box.y1, 0) * 72 / fig.dpi
+        assert overflow_pt <= 0.5, f"token {text.get_text()!r} exceeds its cell by {overflow_pt:.2f} pt"
+    assert fig.get_size_inches()[1] * 72 <= 146, "separability figure exceeds the 146 pt height budget"
     fig.savefig(OUT / "separability.pdf")
     fig.savefig(OUT / "separability.png")
     plt.close(fig)
@@ -182,6 +205,22 @@ def separability(take="Perform_1", seed=0):
           f"{len(b)} (mean {b.mean():.2f}); within-pairs above 0.5: {np.mean(w > 0.5):.3f}; between-pairs below 0.5: "
           f"{np.mean(b < 0.5):.3f}")
     print("   tokens by sequence:", {letter_name(k): dict(v) for k, v in sorted(use.items())})
+    print("   grayscale levels (0.55 alpha on white):")
+    for q in "ABC":
+        print(f"      {q}: {SEQ[q]} -> {gray_levels[q]}/255")
+
+
+def check_sizes(pdf, include_frac, floor=6.0, text_w=345.8):
+    import fitz
+
+    with fitz.open(pdf) as doc:
+        page = doc[0]
+        scale = include_frac * text_w / page.rect.width
+        bad = [(round(span["size"] * scale, 1), span["text"].strip())
+               for block in page.get_text("dict")["blocks"] for line in block.get("lines", [])
+               for span in line.get("spans", []) if span["text"].strip() and span["size"] * scale < floor]
+        print(f"{pdf.name}: {page.rect.width:.1f} x {page.rect.height:.1f} pt, scale {scale:.3f}, below {floor} pt: {bad}")
+    assert 0.97 <= scale <= 1.06 and not bad
 
 
 if __name__ == "__main__":
@@ -190,3 +229,6 @@ if __name__ == "__main__":
         excerpt()
     if "separability" in which:
         separability()
+    for name, frac in (("excerpt", 1.5), ("separability", 1.0)):
+        if name in which:
+            check_sizes(OUT / f"{name}.pdf", frac)

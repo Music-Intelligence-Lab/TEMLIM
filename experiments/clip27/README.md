@@ -15,8 +15,8 @@ Run them from the repository root.
 |---|---|---|---|
 | 1 | `Diagram.pdf` | system overview | Assembled by hand in PowerPoint. Its four data panels (speed, descriptor, clusters, posterior) are the plots that `experiments/method_figure.py` describes. The equation numbers printed on it are replaced in the LaTeX source by a TikZ overlay. |
 | 2 | `strokes.pdf` | stroke segmentation on one performance | A Matplotlib figure of 27 November. No script of this repository writes it at the commit this folder was added on. |
-| 3 | `excerpt.pdf` | from movement to music on a 20 s excerpt | **`make_figures.py excerpt`**. It calls `fig_pipeline` of `experiments/paper_figures.py` unchanged (the former `fig1_pipeline`) and only renames the row "letter" to "token". |
-| 4 | `separability.pdf` | separation of the three sequences by their tokens | **`make_figures.py separability`** |
+| 3 | `excerpt.pdf` | from movement to music on a 20 s excerpt | **`make_figures.py excerpt`**. It uses `fig_pipeline` from `experiments/paper_figures.py` (the former `fig1_pipeline`) and relabels the row "letter" as "token". |
+| 4 | `separability.pdf` | three occurrences of each sequence from the mixed section, illustrating separation by tokens | **`make_figures.py separability`** |
 
 ```
 python -B experiments/clip27/make_figures.py                  # both, into results/clip27/figures/ (PDF and PNG)
@@ -29,8 +29,7 @@ Font sizes, for the camera-ready version:
 
 - Fig. 3 takes all its sizes from `experiments/paper_figures.py`: the `plt.rcParams.update` block near the top
   (`font.size`, `axes.labelsize`, `legend.fontsize`, `xtick.labelsize`, `ytick.labelsize`) and the explicit
-  `fontsize=` arguments inside `fig_pipeline`. The manuscript includes it at `0.8\linewidth`, so it is printed at 0.8
-  times these sizes.
+  `fontsize=` arguments inside `fig_pipeline`. The manuscript includes it at `1.5\linewidth`.
 - Fig. 4 uses the same `rcParams` and the explicit `fontsize=` arguments inside `separability()` in `make_figures.py`
   (5.6 pt for the token letters, 6.4 pt for the labels of panels b and c). Its panels are placed by hand with
   `fig.add_axes` and the figure is 2.0 in high (`H`), so check for overlaps after changing the sizes. It is included

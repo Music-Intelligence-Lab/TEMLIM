@@ -17,6 +17,7 @@ Regenerate without recomputing:  python -B experiments/paper_figures.py <results
 import argparse
 import csv
 import json
+from collections import Counter
 from pathlib import Path
 import sys
 import warnings
@@ -160,6 +161,8 @@ def fig_pipeline(res, out, items, item=None, mode="perform", span=20.0):
     run = load_run(out, item, mode)
     if run is None:
         return
+    chord_kinds = Counter((c["kind"], bool(c.get("notes"))) for c in run["chords"])
+    print(f"[figure] chord kinds ({item}, {mode}): {chord_kinds}")
     st = structure_of(items[item], item)
     occ = stroke_aligned_occurrences(st, run["times"])
     mixed = [o for o in occ if o.phase == "mixed"] or occ
@@ -169,7 +172,7 @@ def fig_pipeline(res, out, items, item=None, mode="perform", span=20.0):
     g, _ = item_grid(items[item])
     m = (g["t"] >= t0) & (g["t"] <= t1)
     t = g["t"][m] - t0
-    fig, ax = plt.subplots(7, 1, figsize=(97.6/25.4, 4.0), sharex=True,
+    fig, ax = plt.subplots(7, 1, figsize=(1.5 * 122/25.4, 4.0), sharex=True,
                            gridspec_kw=dict(height_ratios=[0.3, 1.1, 0.8, 0.8, 0.4, 0.4, 1.0]))
     ax = list(ax)
     rows = []
@@ -179,9 +182,9 @@ def fig_pipeline(res, out, items, item=None, mode="perform", span=20.0):
         if o.end < t0 or o.start > t1:
             continue
         x0, x1 = max(o.start, t0) - t0, min(o.end, t1) - t0
-        a.add_patch(Rectangle((x0, 0.1), x1 - x0, 0.8, fc="white", ec=INK2, lw=0.6))
-        if x1 - x0 > 0.6:
-            a.text((x0 + x1) / 2, 0.5, o.type, ha="center", va="center", fontsize=7, fontweight="bold", color=INK)
+        p_ = a.add_patch(Rectangle((x0, 0.1), x1 - x0, 0.8, fc="white", ec=INK2, lw=0.6))
+        t_ = a.text((x0 + x1) / 2, 0.5, o.type, ha="center", va="center", fontsize=6.5, fontweight="bold", color=INK)
+        fits.append([t_, p_])
         rows.append(["sequence", f"{x0:.2f}", f"{x1:.2f}", o.type])
     a.set_ylabel("sequence", rotation=0, ha="right", va="center")
     a = ax[1]                                                       # (b) speed and strokes
@@ -190,7 +193,7 @@ def fig_pipeline(res, out, items, item=None, mode="perform", span=20.0):
         if s1 >= t0 and s0 <= t1:
             a.axvspan(max(s0, t0) - t0, min(s1, t1) - t0, color=SHADE, lw=0, zorder=0)
     a.plot(t, g["omega_l"][m], color=COLOR["perform"], lw=0.7, label=r"$\|\omega\|$ left hand")
-    a.plot(t, g["omega_r"][m], color=COLOR["adapt"], lw=0.7, label=r"$\|\omega\|$ right hand")
+    a.plot(t, g["omega_r"][m], color=COLOR["adapt"], lw=0.7, ls="--", label=r"$\|\omega\|$ right hand")
     a.plot(t, combined_speed(g, 4.0)[m], color=INK, lw=0.9, label="combined speed $s$")
     a.set_ylabel("gyro\n(rad/s)")
     a.set_ylim(0, None)
@@ -202,7 +205,7 @@ def fig_pipeline(res, out, items, item=None, mode="perform", span=20.0):
                 a_.axvspan(max(s0, t0) - t0, min(s1, t1) - t0, color=SHADE, lw=0, zorder=0)
     a = ax[2]                                                       # (b) dynamic acceleration of both forearms
     a.plot(t, g["acc_dyn_l"][m], color=COLOR["perform"], lw=0.7)
-    a.plot(t, g["acc_dyn_r"][m], color=COLOR["adapt"], lw=0.7)
+    a.plot(t, g["acc_dyn_r"][m], color=COLOR["adapt"], lw=0.7, ls="--")
     a.set_ylabel("accel.\n(m/s²)")
     a.set_ylim(0, None)
     a = ax[3]                                                       # (b) finger flexion and fingertip pressure (left glove)
@@ -231,16 +234,20 @@ def fig_pipeline(res, out, items, item=None, mode="perform", span=20.0):
         x0, x1 = max(s0, t0) - t0, min(s1, t1) - t0
         p_ = a.add_patch(Rectangle((x0, 0.08), max(x1 - x0 - 0.02, 0.01), 0.84, fc=col, ec="none"))
         t_ = a.text((x0 + x1) / 2, 0.5, letter_name(k), ha="center", va="center", fontsize=6.5, color=text_on(col))
+        fits.append([t_, p_])
         rows.append(["letter", f"{x0:.2f}", f"{x1:.2f}", letter_name(k)])
     a.set_ylabel("token", rotation=0, ha="right", va="center")
     a = ax[5]                                                       # (d) chords, drawn under the stroke that triggers them
-    ch = [c for c in run["chords"] if c["kind"] in ("token", "cadence", "modulation") and c["degree"] >= 0 and c["notes"]]
+    ch = [c for c in run["chords"] if c["kind"] in ("letter", "cadence", "modulation") and c["degree"] >= 0 and c["notes"]]
     starts, ends = run["times"][:, 0], run["times"][:, 1]
     anchor = []                                                     # onset of the stroke of each letter chord; a rest chord keeps its time
     for c in ch:
         j = [i for i in range(len(ends)) if c["kind"] == "letter" and int(run["corrected"][i]) == int(c["letter"])
              and 0 <= c["t"] - ends[i] < 0.5]
         anchor.append(float(starts[min(j, key=lambda i: c["t"] - ends[i])]) if j else float(c["t"]))
+    order = sorted(range(len(ch)), key=lambda i: anchor[i])
+    ch = [ch[i] for i in order]
+    anchor = [anchor[i] for i in order]
     for k, c0 in enumerate(ch):
         s0, s1 = anchor[k], (anchor[k + 1] if k + 1 < len(ch) else t1)
         if s1 <= s0 or s1 < t0 or s0 > t1:
@@ -253,7 +260,7 @@ def fig_pipeline(res, out, items, item=None, mode="perform", span=20.0):
         name = chord_label(c0)
         t_ = a.text((x0 + x1) / 2, 0.5, name, ha="center", va="center", fontsize=6.5, color=text_on(col))
         rows.append([c0["kind"], f"{x0:.2f}", f"{x1:.2f}", f"{name} in {c0['key']}"])
-        fits.append([t_,p_])
+        fits.append([t_, p_])
     marks = [(c["t"] - t0, "▾ cadence" if c["kind"] == "cadence" else "▾ key change") for c in run["chords"]
              if c["kind"] in ("cadence", "modulation") and t0 <= c["t"] <= t1]
     for x, txt in marks:
@@ -267,7 +274,8 @@ def fig_pipeline(res, out, items, item=None, mode="perform", span=20.0):
         v = run["cc"][run["cc"][:, 1] == num]
         v = v[(v[:, 0] >= t0 - 2) & (v[:, 0] <= t1)]
         if len(v):
-            a.step(np.clip(np.r_[v[:, 0], t1] - t0, 0, span), np.r_[v[:, 2], v[-1, 2]], where="post", color=col, lw=0.9, label=name)
+            a.step(np.clip(np.r_[v[:, 0], t1] - t0, 0, span), np.r_[v[:, 2], v[-1, 2]], where="post", color=col, lw=0.9,
+                   ls="-", label=name)
     hits = run["hits"][(run["hits"] >= t0) & (run["hits"] <= t1)] - t0
     a.plot(hits, np.full(len(hits), 138), marker="|", ls="none", ms=5, mew=0.9, color=INK, label="accent note", clip_on=False)
     a.set_ylim(0, 144)
@@ -280,9 +288,24 @@ def fig_pipeline(res, out, items, item=None, mode="perform", span=20.0):
         ax[i_].text(-0.135, 1.0 if l in "be" else 0.5, f"({l})", transform=ax[i_].transAxes, fontsize=8, fontweight="bold",
                     color=INK, ha="right", va="top" if l in "be" else "center")
     fig.canvas.draw(); rend = fig.canvas.get_renderer()
+    hidden = 0
+    width_factors = []
+    hidden_labels = []
     for t_, p_ in fits:
-        if t_.get_window_extent(rend).width > p_.get_window_extent(rend).width - 2:
+        text_width = t_.get_window_extent(rend).width
+        cell_width = p_.get_window_extent(rend).width
+        if text_width > cell_width - 2:
             t_.set_visible(False)          # label only when it fits its cell
+            hidden += 1
+            factor = (text_width + 2) / cell_width
+            width_factors.append(factor)
+            hidden_labels.append((t_.get_text(), round(factor, 2)))
+    needed_width = max(width_factors, default=1.0)
+    print(f"[figure] excerpt labels hidden by fit: {hidden}; minimum additional width factor: {needed_width:.2f}")
+    if hidden_labels:
+        safe_labels = [(text.encode("ascii", "backslashreplace").decode("ascii"), factor)
+                       for text, factor in hidden_labels]
+        print("[figure] hidden label width factors:", safe_labels)
     save(fig, out, "fig1_pipeline", ["layer", "start_s", "end_s", "value"], rows)
     return dict(item=item, mode=mode, t0=float(t0), span=span, strokes=len(sel))
 
