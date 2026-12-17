@@ -14,6 +14,7 @@ n and the meaning of every interval); every axis has its unit; the numbers behin
 figures/data/<figure>.csv.
 Regenerate without recomputing:  python -B experiments/paper_figures.py <results folder> [item]
 """
+import argparse
 import csv
 import json
 from pathlib import Path
@@ -69,8 +70,8 @@ GT_TEXT = dict(mixed="measured from the rests between occurrences where the take
 
 plt.rcParams.update({
     "font.family": ["Arial", "DejaVu Sans"],         # Arial; DejaVu Sans per glyph for the subscripts and markers Arial lacks
-    "font.size": 7.5, "axes.labelsize": 7.5, "axes.titlesize": 8, "legend.fontsize": 6.6,
-    "xtick.labelsize": 6.8, "ytick.labelsize": 6.8, "axes.edgecolor": AXIS, "axes.linewidth": 0.6, "axes.labelcolor": INK,
+    "font.size": 7, "axes.labelsize": 7, "axes.titlesize": 8, "legend.fontsize": 6.5,
+    "xtick.labelsize": 6.5, "ytick.labelsize": 6.5, "axes.edgecolor": AXIS, "axes.linewidth": 0.6, "axes.labelcolor": INK,
     "xtick.color": INK2, "ytick.color": INK2, "xtick.major.width": 0.5, "ytick.major.width": 0.5, "xtick.major.size": 2.5,
     "ytick.major.size": 2.5, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.5, "grid.linestyle": "-",
     "axes.axisbelow": True, "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False,
@@ -168,10 +169,11 @@ def fig_pipeline(res, out, items, item=None, mode="perform", span=20.0):
     g, _ = item_grid(items[item])
     m = (g["t"] >= t0) & (g["t"] <= t1)
     t = g["t"][m] - t0
-    fig, ax = plt.subplots(7, 1, figsize=(W, 5.0), sharex=True,
+    fig, ax = plt.subplots(7, 1, figsize=(97.6/25.4, 4.0), sharex=True,
                            gridspec_kw=dict(height_ratios=[0.3, 1.1, 0.8, 0.8, 0.4, 0.4, 1.0]))
     ax = list(ax)
     rows = []
+    fits = []
     a = ax[0]                                                       # (a) ground truth
     for o in occ:
         if o.end < t0 or o.start > t1:
@@ -227,13 +229,12 @@ def fig_pipeline(res, out, items, item=None, mode="perform", span=20.0):
         k = int(run["corrected"][i])
         col = CAT[degree_of[k] % len(CAT)] if k in degree_of else OTHER
         x0, x1 = max(s0, t0) - t0, min(s1, t1) - t0
-        a.add_patch(Rectangle((x0, 0.08), max(x1 - x0 - 0.02, 0.01), 0.84, fc=col, ec="none"))
-        if x1 - x0 > 0.22:
-            a.text((x0 + x1) / 2, 0.5, letter_name(k), ha="center", va="center", fontsize=6, color=text_on(col))
+        p_ = a.add_patch(Rectangle((x0, 0.08), max(x1 - x0 - 0.02, 0.01), 0.84, fc=col, ec="none"))
+        t_ = a.text((x0 + x1) / 2, 0.5, letter_name(k), ha="center", va="center", fontsize=6.5, color=text_on(col))
         rows.append(["letter", f"{x0:.2f}", f"{x1:.2f}", letter_name(k)])
-    a.set_ylabel("letter", rotation=0, ha="right", va="center")
+    a.set_ylabel("token", rotation=0, ha="right", va="center")
     a = ax[5]                                                       # (d) chords, drawn under the stroke that triggers them
-    ch = [c for c in run["chords"] if c["kind"] in ("letter", "cadence", "modulation") and c["degree"] >= 0 and c["notes"]]
+    ch = [c for c in run["chords"] if c["kind"] in ("token", "cadence", "modulation") and c["degree"] >= 0 and c["notes"]]
     starts, ends = run["times"][:, 0], run["times"][:, 1]
     anchor = []                                                     # onset of the stroke of each letter chord; a rest chord keeps its time
     for c in ch:
@@ -247,16 +248,16 @@ def fig_pipeline(res, out, items, item=None, mode="perform", span=20.0):
         x0, x1 = max(s0, t0) - t0, min(s1, t1) - t0
         col = CAT[c0["degree"] % len(CAT)]
         rest = c0["kind"] != "letter"                                # cadence / modulation: caused by a rest, not a letter
-        a.add_patch(Rectangle((x0, 0.08), max(x1 - x0 - 0.02, 0.01), 0.84, fc=col, ec="white" if rest else "none",
+        p_ = a.add_patch(Rectangle((x0, 0.08), max(x1 - x0 - 0.02, 0.01), 0.84, fc=col, ec="white" if rest else "none",
                               hatch="////" if rest else None, lw=0))
         name = chord_label(c0)
-        if x1 - x0 > 0.12 + 0.1 * len(name):                         # label only when it fits its cell
-            a.text((x0 + x1) / 2, 0.5, name, ha="center", va="center", fontsize=6, color=text_on(col))
+        t_ = a.text((x0 + x1) / 2, 0.5, name, ha="center", va="center", fontsize=6.5, color=text_on(col))
         rows.append([c0["kind"], f"{x0:.2f}", f"{x1:.2f}", f"{name} in {c0['key']}"])
+        fits.append([t_,p_])
     marks = [(c["t"] - t0, "▾ cadence" if c["kind"] == "cadence" else "▾ key change") for c in run["chords"]
              if c["kind"] in ("cadence", "modulation") and t0 <= c["t"] <= t1]
     for x, txt in marks:
-        a.text(x, 1.0, txt, ha="left", va="bottom", fontsize=5.6, color=INK2, clip_on=False, zorder=6,
+        a.text(x, 1.0, txt, ha="left", va="bottom", fontsize=6.5, color=INK2, clip_on=False, zorder=6,
                bbox=dict(fc="white", ec="none", pad=0.6))
     a.set_ylabel("chord", rotation=0, ha="right", va="center")
     for a in (ax[0], ax[4], ax[5]):
@@ -278,6 +279,10 @@ def fig_pipeline(res, out, items, item=None, mode="perform", span=20.0):
     for i_, l in ((0, "a"), (1, "b"), (4, "c"), (5, "d"), (6, "e")):
         ax[i_].text(-0.135, 1.0 if l in "be" else 0.5, f"({l})", transform=ax[i_].transAxes, fontsize=8, fontweight="bold",
                     color=INK, ha="right", va="top" if l in "be" else "center")
+    fig.canvas.draw(); rend = fig.canvas.get_renderer()
+    for t_, p_ in fits:
+        if t_.get_window_extent(rend).width > p_.get_window_extent(rend).width - 2:
+            t_.set_visible(False)          # label only when it fits its cell
     save(fig, out, "fig1_pipeline", ["layer", "start_s", "end_s", "value"], rows)
     return dict(item=item, mode=mode, t0=float(t0), span=span, strokes=len(sel))
 
@@ -759,10 +764,22 @@ def only_fig1(out, item=None):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) > 2 and sys.argv[2] == "fig3":
-        only_fig3(sys.argv[1])
+    parser = argparse.ArgumentParser(description="Generate paper figures from a results folder.")
+    default_results = Path(__file__).resolve().parents[1] / "results" / "paper" / "results"
+    parser.add_argument(
+        "results", nargs="?", type=Path, default=default_results,
+        help="folder containing results.json (default: %(default)s)")
+    parser.add_argument("item", nargs="?", help="optional item name, or fig1/fig3 to render one figure")
+    parser.add_argument("fig1_item", nargs="?", help="item name when rendering only fig1")
+    args = parser.parse_args()
+
+    if not (args.results / "results.json").is_file():
+        parser.error(f"results file not found: {args.results / 'results.json'}")
+
+    if args.item == "fig3":
+        only_fig3(args.results)
         sys.exit(0)
-    if len(sys.argv) > 2 and sys.argv[2] == "fig1":
-        only_fig1(sys.argv[1], sys.argv[3] if len(sys.argv) > 3 else None)
+    if args.item == "fig1":
+        only_fig1(args.results, args.fig1_item)
         sys.exit(0)
-    make_all(Path(sys.argv[1]), item=sys.argv[2] if len(sys.argv) > 2 else None)
+    make_all(args.results, item=args.item)
