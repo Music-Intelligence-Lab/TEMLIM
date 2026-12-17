@@ -19,10 +19,35 @@ from temlim.live.latency import analyze_wav
 from temlim.music.midi import MidiScheduler
 from temlim.signal.descriptors import PCA95
 from temlim.library import Library
+from temlim import library as library_module
 from temlim.session import Session
 
 
 class TransportTests(unittest.TestCase):
+    def test_ble_cache_moves_to_local_configuration(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / 'library'
+            local = Path(d) / 'Local'
+            old_library, old_local = library_module.LIBRARY, library_module.LOCAL
+            library_module.LIBRARY, library_module.LOCAL = root, local
+            try:
+                lib = Library()
+                legacy = root / 'ble_cache.json'
+                legacy.write_text('{"left": "private-address"}', encoding='utf-8')
+                cache = lib.ble_cache
+                self.assertEqual(cache, local / 'ble_cache.json')
+                self.assertFalse(legacy.exists())
+                self.assertEqual(cache.read_text(encoding='utf-8'), '{"left": "private-address"}')
+
+                legacy.write_text('{"left": "old-address"}', encoding='utf-8')
+                cache.write_text('{"left": "new-address"}', encoding='utf-8')
+                self.assertEqual(lib.ble_cache, cache)
+                self.assertEqual(cache.read_text(encoding='utf-8'), '{"left": "new-address"}')
+                self.assertEqual(Library(Path(d) / 'custom').ble_cache,
+                                 Path(d) / 'custom' / 'ble_cache.json')
+            finally:
+                library_module.LIBRARY, library_module.LOCAL = old_library, old_local
+
     def test_record_only_needs_no_midi_device(self):
         with tempfile.TemporaryDirectory() as d:
             with patch('temlim.music.midi.WinMMOut', side_effect=AssertionError('must not open MIDI')):

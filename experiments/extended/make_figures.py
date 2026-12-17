@@ -1,16 +1,14 @@
-"""Generate the manuscript figures whose source is scripted in this repository.
+"""Generate selected figures from stored results.
 
-  excerpt.pdf       Fig. 3, "From movement to music on a 20 s excerpt": experiments/paper_figures.py (fig_pipeline),
-                    called unchanged on the stored replays, with the row label "token" instead of "letter"
-  separability.pdf  Fig. 4, "Separation of the three sequences by their tokens": three occurrences of each sequence
-                    from one mixed section, their distance matrix, and within/between distances across all six
-                    performances with measured boundaries (stored Perform replays, five seeds)
+  excerpt.pdf       movement-to-music example rendered by experiments/plot_results.py (fig_pipeline)
+  separability.pdf  three occurrences per sequence, their distance matrix, and within/between distances across
+                    performances with measured boundaries
 
-By default, the figures use the checked-in replays in paper/replays. Nothing is re-run.
+By default, the figures use the checked-in replays in reproducibility/replays. Nothing is re-run.
 
 Run from the repository root:
-  python -B experiments/clip27/make_figures.py [excerpt] [separability]
-  python -B experiments/clip27/make_figures.py --results-dir results/paper/results
+  python -B experiments/extended/make_figures.py [excerpt] [separability]
+  python -B experiments/extended/make_figures.py --results-dir results/evaluation/results
 """
 import argparse
 import json
@@ -29,9 +27,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.axes import Axes  # noqa: E402
 from matplotlib.patches import Patch, Rectangle  # noqa: E402
 
-import paper_figures as PF  # noqa: E402  (sets the rcParams shared by all figures of the paper)
+import plot_results as PF  # noqa: E402  (sets the shared rcParams)
 
-RESULTS = CD.ROOT / "paper" / "replays"
+RESULTS = CD.ROOT / "reproducibility" / "replays"
 OUT = CD.OUT / "figures"
 OUT.mkdir(parents=True, exist_ok=True)
 INK, MUTED = PF.INK, PF.MUTED
@@ -82,7 +80,6 @@ def separability(take="Perform_1", seed=0):
     takes = [t for t in CD.TAKES if any(load_structure(t)["spaced"])]
     one = next(t for t in takes if t.name.endswith(take))
     rows = sorted(occ_strings(one, seed, mixed_only=True), key=lambda x: x[0])   # stable: time order inside a sequence
-    rows = [r for q in "ABC" for r in [x for x in rows if x[0] == q][:3]]
     n = len(rows)
     use = {}                                                         # token -> how often each sequence uses it
     for ty, s in occ_strings(one, seed):
@@ -102,16 +99,17 @@ def separability(take="Perform_1", seed=0):
     assert min(abs(gray_levels[a_] - gray_levels[b_]) for i, a_ in enumerate("ABC")
                for b_ in "ABC"[i + 1:]) >= 35, gray_levels
 
-    H = 2.0
+    H = 2.45
     fig = plt.figure(figsize=(PF.W, H), layout="none")
-    a = fig.add_axes([0.055, 0.40, 0.40, 0.50])                      # (a) token sequences
+    panel_y, panel_h = 0.34, 0.52
+    a = fig.add_axes([0.055, panel_y, 0.40, panel_h])                # (a) token sequences
     token_ax = a
     width = max(len(s) for _, s in rows)
     y, ylab, prev = 0.0, {}, None
     token_texts = []
     for ty, s in rows:
         if prev is not None and ty != prev:
-            y += 0.55
+            y += 0.4
         for j, k in enumerate(s):
             c = colour(k)
             p_ = a.add_patch(Rectangle((j, y), 0.94, 0.9, fc=to_rgba(c, 0.55 if c != SHARED else 1.0), ec="none"))
@@ -137,8 +135,8 @@ def separability(take="Perform_1", seed=0):
     h.append(Patch(fc=SHARED, ec="none", label="shared token"))
     fig.legend(handles=h, loc="lower left", bbox_to_anchor=(0.03, 0.02), ncol=4, columnspacing=1.0, handlelength=1.1)
 
-    side = 0.50
-    a = fig.add_axes([0.525, 0.40, side * H / PF.W, side])           # (b) distance matrix of the same occurrences
+    side = panel_h
+    a = fig.add_axes([0.525, panel_y, side * H / PF.W, side])        # (b) distance matrix of the same occurrences
     D = np.array([[d(x[1], z[1]) for z in rows] for x in rows])
     im = a.imshow(D, cmap="Blues_r", vmin=0, vmax=1, interpolation="nearest")
     types = [ty for ty, _ in rows]
@@ -155,13 +153,13 @@ def separability(take="Perform_1", seed=0):
     for sp in a.spines.values():
         sp.set_visible(False)
     PF.tag(a, "b")
-    cax = fig.add_axes([0.525, 0.235, side * H / PF.W, 0.028])
+    cax = fig.add_axes([0.525, panel_y - 0.165, side * H / PF.W, 0.028])
     cb = fig.colorbar(im, cax=cax, orientation="horizontal", ticks=[0, 0.5, 1])
     cb.set_label("distance $d$", labelpad=1)
     cb.outline.set_visible(False)
     cb.ax.tick_params(length=2, pad=2, labelsize=6.5)
 
-    a = fig.add_axes([0.79, 0.40, 0.195, 0.50])                      # (c) all six performances, five seeds
+    a = fig.add_axes([0.79, panel_y, 0.195, panel_h])                # (c) all six performances, five seeds
     within, between = [], []
     for t in takes:
         for sd in range(5):
@@ -195,7 +193,7 @@ def separability(take="Perform_1", seed=0):
         overflow_pt = max(cell_box.x0 - text_box.x0, text_box.x1 - cell_box.x1,
                           cell_box.y0 - text_box.y0, text_box.y1 - cell_box.y1, 0) * 72 / fig.dpi
         assert overflow_pt <= 0.5, f"token {text.get_text()!r} exceeds its cell by {overflow_pt:.2f} pt"
-    assert fig.get_size_inches()[1] * 72 <= 146, "separability figure exceeds the 146 pt height budget"
+    assert fig.get_size_inches()[1] * 72 <= 180, "separability figure exceeds the 180 pt height budget"
     fig.savefig(OUT / "separability.pdf")
     fig.savefig(OUT / "separability.png")
     plt.close(fig)
@@ -227,13 +225,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("figures", nargs="*", choices=("excerpt", "separability"))
     parser.add_argument("--results-dir", type=Path, default=RESULTS,
-                        help="directory with results.json and runs/ (default: checked-in paper/replays)")
+                        help="directory with results.json and runs/ (default: reproducibility/replays)")
     args = parser.parse_args()
 
     RESULTS = args.results_dir.resolve()
     if not (RESULTS / "results.json").is_file() or not (RESULTS / "runs").is_dir():
         parser.error(f"{RESULTS} must contain results.json and runs/")
-    CD.PAPER = RESULTS
+    CD.RESULTS_DIR = RESULTS
     CD.RUNS = RESULTS / "runs"
 
     which = args.figures or ["excerpt", "separability"]

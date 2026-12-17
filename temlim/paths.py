@@ -4,10 +4,11 @@ from pathlib import Path
 PKG = Path(__file__).resolve().parent
 ROOT = PKG.parent                                 # repository root
 DATA = ROOT / "data"
+LOCAL = ROOT / "Local"                         # per-workspace private configuration
 RECORDINGS = DATA / "recordings"                  # development recordings, CSV exports (read-only)
 LIBRARY = DATA / "library"                        # performer takes and models
 OUT_ROOT = ROOT / "results" / "development"       # studies on the development recordings
-PAPER_ROOT = ROOT / "results" / "paper"           # recording scripts, link and latency tests, paper results
+EVALUATION_ROOT = ROOT / "results" / "evaluation" # recording scripts, link and latency tests, metrics
 
 # Development recordings with a performer-declared order and rest-gate sections (ground truth).
 GT_SESSIONS = ("F02", "F03", "P01", "P02")

@@ -1,4 +1,4 @@
-"""Paper figures from a results folder (paper_results.py):
+"""Figures from a results folder (run_results.py):
 
   fig1_pipeline      one excerpt end to end: speed -> strokes -> letters -> chords -> MIDI controls
   fig2_segmentation  strokes vs declared sub-movements, stroke durations, commit delay
@@ -12,7 +12,7 @@ marker per mode everywhere (colour-blind-checked order, shape as the second enco
 with more than one series); solid hairline grid; no message inside the plot (figures/captions.md carries it, with
 n and the meaning of every interval); every axis has its unit; the numbers behind each figure are written to
 figures/data/<figure>.csv.
-Regenerate without recomputing:  python -B experiments/paper_figures.py <results folder> [item]
+Regenerate without recomputing:  python -B experiments/plot_results.py <results folder> [item]
 """
 import argparse
 import csv
@@ -386,7 +386,7 @@ def fig_segmentation(res, out):
 
 # ------------------------------------------------------------------------------------------------ fig 3
 def head_items(res, m, test):
-    """Items of the headline rows of table_l1_modes for mode m (same rule: summarize() in paper_results.py)."""
+    """Items of the headline rows of table_l1_modes for mode m (same rule: summarize() in run_results.py)."""
     return res["summary"][m].get("_items") or test
 
 
@@ -787,8 +787,8 @@ def only_fig1(out, item=None):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Generate paper figures from a results folder.")
-    default_results = Path(__file__).resolve().parents[1] / "results" / "paper" / "results"
+    parser = argparse.ArgumentParser(description="Generate figures from a results folder.")
+    default_results = Path(__file__).resolve().parents[1] / "results" / "evaluation" / "results"
     parser.add_argument(
         "results", nargs="?", type=Path, default=default_results,
         help="folder containing results.json (default: %(default)s)")

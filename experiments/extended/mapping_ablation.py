@@ -1,6 +1,6 @@
 """What does each term of the chord placement do?  J(sigma) = H - U + V  (temlim/music/placement.py)
 
-Manuscript: Sect. "Chord Mapping" and Table 5 (columns: chords, info, Q, rare colour).
+The script compares chord assignments with one objective term removed.
 
   H  progressions: frequent token transitions should be strong root motions
   U  crowding:     strokes should be spread over the chords
@@ -18,7 +18,7 @@ performances (stored Perform replays), so the scores show what transfers to new 
   rare colour share of the tokens with fewer than e_min training strokes that are placed on such a chord
 
 Run from the repository root, after `python -m temlim results`:
-  python -B experiments/clip27/mapping_ablation.py     -> results/clip27/mapping_ablation.json and a printed table
+  python -B experiments/extended/mapping_ablation.py     -> results/extended/mapping_ablation.json and a printed table
 """
 import json
 import sys
@@ -33,7 +33,7 @@ from temlim.eval import replay as RP  # noqa: E402
 from temlim.music.engine import MusicParams  # noqa: E402
 from temlim.paths import LIBRARY  # noqa: E402
 
-RES = CD.PAPER
+RES = CD.RESULTS_DIR
 TRAIN = sorted(p for p in (LIBRARY / "takes").iterdir() if p.is_dir() and "_record_" in p.name)
 TEST = CD.TAKES
 Base = PL.Scorer

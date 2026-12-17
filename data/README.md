@@ -1,6 +1,6 @@
 # Data
 
-`data/library/` holds the recordings of the paper: 15 takes of one performer with two sensor gloves
+`data/library/` holds the recordings from the evaluation study: 15 takes of one performer with two sensor gloves
 (55 min in total), recorded on 17 November 2026, and the letter model trained on the three Record takes.
 
 | Take | Workflow | Minutes | Strokes | Ground truth |
@@ -41,11 +41,13 @@ data/
 │   ├── takes/<take>/                 kept takes
 │   ├── trash/<take>/                 discarded takes (recoverable)
 │   ├── models/<name>.npz, <name>.json   trained letter models and their provenance
-│   └── ble_cache.json                glove addresses (fast reconnect)
 └── recordings/                       development recordings (optional)
     ├── Live_<name>/session_*_left.csv, session_*_right.csv, session_metadata.json
     └── <name>_structure.json         ground truth of a development recording
 ```
+
+Glove addresses for fast reconnect are stored locally in `Local/ble_cache.json`, outside the data library and ignored
+by Git.
 
 ## Take folder
 

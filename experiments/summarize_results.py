@@ -1,8 +1,8 @@
-"""Tables (CSV + LaTeX booktabs) and the REPORT.md digest from results.json (written by paper_results.py).
+"""Tables (CSV + LaTeX booktabs) and the REPORT.md digest from results.json (written by run_results.py).
 
 Every table states its units, its n and what the spread means: values are mean +/- sd over test items of the
 per-item mean over seeds. Regenerate without recomputing:
-  python -B experiments/paper_tables.py <results folder>
+  python -B experiments/summarize_results.py <results folder>
 """
 import csv
 import json

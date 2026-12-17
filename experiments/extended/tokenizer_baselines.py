@@ -1,25 +1,22 @@
-"""Would another tokenizer do as well as the online DP-GMM?
+"""Compare the online DP-GMM with alternative tokenizers.
 
-Manuscript: paragraph "Comparison with Other Tokenizers". Its dpgmm row is also the Perform row of Table 3
-(tokens, accuracy, within, between) and the 0.93 of the continuous sections.
-
-All tokenizers see the same strokes (the causal segmenter of the paper) in the same trained movement space (descriptor
+All tokenizers see the same strokes (from the causal segmenter) in the same trained movement space (descriptor
 scaling + PCA), are fitted on the three Record performances without labels, and are then frozen, as in Perform mode.
 
-  dpgmm     the paper's tokens, read from the stored Perform replays (sequential MAP assignment)
+  dpgmm     the stored Perform tokens (sequential MAP assignment)
   batchdp   the same model and prior fitted in batch by variational inference (scikit-learn BayesianGaussianMixture,
             truncated at 36 components): tests what the one-pass sequential fit costs
   kmeans K  k-means with a fixed number of tokens K, nearest centroid at test time
   dtw       no tokens: occurrences are compared by dynamic time warping over their stroke embeddings
 
-Scores (the ones of the manuscript):
+Scores:
   rests       nearest-neighbour accuracy of the sequence label on the six performances with measured boundaries, with
-              the within- and between-sequence distances (temlim.eval.metrics.evaluate, as in paper_results.py)
+              the within- and between-sequence distances (temlim.eval.metrics.evaluate, as in run_results.py)
   continuous  order of the sequences decoded from continuous sections without boundaries (continuous_decode.py), on all
               twelve performances
 
 Run from the repository root, after `python -m temlim results`:
-  python -B experiments/clip27/tokenizer_baselines.py     -> results/clip27/tokenizer_baselines.json and a printed table
+  python -B experiments/extended/tokenizer_baselines.py     -> results/extended/tokenizer_baselines.json and a printed table
   (--reuse-continuous keeps the continuous scores of the previous run and recomputes the rest)
 """
 import json
@@ -39,7 +36,7 @@ from temlim.eval import metrics as M  # noqa: E402
 from temlim.eval import replay as RP  # noqa: E402
 from temlim.paths import LIBRARY  # noqa: E402
 
-RES = CD.PAPER
+RES = CD.RESULTS_DIR
 CACHE, MODELS = RES / "cache", RES / "models"
 ALL = sorted(p for p in (LIBRARY / "takes").iterdir() if p.is_dir())
 TRAIN = [t for t in ALL if "_record_" in t.name]
@@ -55,7 +52,7 @@ def measured(take):
 
 
 def scored(take, times):
-    """The occurrences paper_results.py scores: measured boundaries, starting no earlier than 0.5 s before the first stroke."""
+    """The occurrences run_results.py scores: measured boundaries, starting no earlier than 0.5 s before the first stroke."""
     return [o for o in measured(take) if o.start >= times[0, 0] - 0.5]
 
 

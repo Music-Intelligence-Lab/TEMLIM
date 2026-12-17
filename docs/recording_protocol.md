@@ -25,7 +25,7 @@ Freestyle takes are recorded without a script; their order is declared after the
 python -m temlim plan --words A=8 B=7 C=10 --takes 3
 ```
 
-writes one script and one cue sheet per take, and the ordered list of commands, to `results/paper/scripts/`
+writes one script and one cue sheet per take, and the ordered list of commands, to `results/evaluation/scripts/`
 (`PLAN.md`). For every take:
 
 1. The gloves run their gyroscope calibration (automatic; keep both gloves still on the table).
@@ -61,7 +61,7 @@ In every workflow except Record the MIDI output drives the DAW, so the performer
 
 ## Scoring
 
-`python -m temlim results` (`experiments/paper_results.py`) replays every scored take from its sensor log
+`python -m temlim results` (`experiments/run_results.py`) replays every scored take from its sensor log
 through the real-time engine in each of the four workflows, with five seeds for the only stochastic step (the GMM
 behind the prior covariance; Teach on a fresh space uses a fixed random state and runs once). The letter model that
 scores a take is trained, without labels, on the Record takes. Metrics are defined in `temlim/eval/metrics.py`

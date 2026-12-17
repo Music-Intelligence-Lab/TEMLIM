@@ -9,9 +9,9 @@ Parts (all through the method code, seed 0 unless stated):
   dev     development recordings F02 F03 P01 P02, leave-one-recording-out, training on the other seven recordings;
           Perform (trained letters), Teach on the saved space, Teach on a fresh space (first 96 strokes). Development
           labels only (stroke-aligned estimated boundaries).
-  paper   record takes Record_1-Record_3 of the library and Perform_2: label-free numbers only (letters, consecutive
-          repeats, seed agreement). No ground truth of a paper take is read by this script.
-Run from the repository root:  python -B experiments/prior_size.py [paper] [dev]
+  evaluation  Record takes Record_1-Record_3 of the library and Perform_2: label-free numbers only (letters,
+              consecutive repeats, seed agreement). No ground truth is read by this script.
+Run from the repository root:  python -B experiments/prior_size.py [evaluation] [dev]
 Writes results/development/prior_size/results.json and summary.md.
 """
 from dataclasses import replace
@@ -34,7 +34,7 @@ from temlim.library import Library  # noqa: E402
 from temlim.model.letters import LetterModel  # noqa: E402
 from temlim.paths import GT_SESSIONS, OUT_ROOT, UNLABELLED  # noqa: E402
 from temlim.pipeline import L1Config  # noqa: E402
-from paper_results import occurrence_sets  # noqa: E402
+from run_results import occurrence_sets  # noqa: E402
 
 ALL = list(GT_SESSIONS) + list(UNLABELLED)
 ARMS = {"held-out size (one-SE)": L1Config(), "BIC size": replace(L1Config(), sigma_w="gmm")}
@@ -87,7 +87,7 @@ def dev(cache):
     return res
 
 
-def paper():
+def evaluation():
     lib = Library()
     found = {t["meta"].get("label"): t["folder"] for t in reversed(lib.takes())}
     names = [n for n in ("Record_1", "Record_2", "Record_3") if n in found]
@@ -111,7 +111,7 @@ def paper():
         ari = [adjusted_rand_score(labs[i], labs[j]) for i in range(3) for j in range(i + 1, 3)]
         res[arm] = dict(seeds=rows, perform2_seed_ari=float(np.mean(ari)))
         r0 = rows[0]
-        print(f"[paper, label-free] {arm:32s} K {r0['k']} size {r0['size']} dims {r0['dims']} fit {r0['fit_s']:.0f}s "
+        print(f"[evaluation, label-free] {arm:32s} K {r0['k']} size {r0['size']} dims {r0['dims']} fit {r0['fit_s']:.0f}s "
               f"Perform_2 consecutive repeats {r0['perform2_same_consecutive']:.3f} letters used "
               f"{r0['perform2_letters_used']} seed ARI {res[arm]['perform2_seed_ari']:.3f}", flush=True)
     return res
@@ -119,7 +119,7 @@ def paper():
 
 def summary(res):
     L = ["# Prior covariance size: held-out likelihood vs BIC", "",
-         "Evidence: real data. Development part: development labels only (leave-one-recording-out). Paper part: "
+         "Evidence: real data. Development part: development labels only (leave-one-recording-out). Evaluation part: "
          "label-free.", ""]
     if res.get("dev"):
         L += ["| Arm | Mode | Letters | Position AMI | Homogeneity | Completeness | Consecutive repeats | 1-NN | LER |",
@@ -132,10 +132,10 @@ def summary(res):
                          f"{v('position_completeness'):.3f} | {v('same_consecutive'):.3f} | {v('nn_mixed'):.3f} | "
                          f"{v('ler'):.3f} |")
         L.append("")
-    if res.get("paper"):
-        L += ["| Arm (paper takes, label-free) | Trained letters | GMM size | Perform_2 consecutive repeats | "
+    if res.get("evaluation"):
+        L += ["| Arm (evaluation takes, label-free) | Trained letters | GMM size | Perform_2 consecutive repeats | "
               "Perform_2 seed ARI |", "|---|---|---|---|---|"]
-        for arm, r in res["paper"].items():
+        for arm, r in res["evaluation"].items():
             s0 = r["seeds"][0]
             L.append(f"| {arm} | {s0['k']} | {s0['size']} | {s0['perform2_same_consecutive']:.3f} | "
                      f"{r['perform2_seed_ari']:.3f} |")
@@ -145,12 +145,12 @@ def summary(res):
 def main():
     out = OUT_ROOT / "prior_size"
     out.mkdir(parents=True, exist_ok=True)
-    only = sys.argv[1:] or ["paper", "dev"]
+    only = sys.argv[1:] or ["evaluation", "dev"]
     res = {}
-    if "paper" in only:
-        res["paper"] = paper()
+    if "evaluation" in only:
+        res["evaluation"] = evaluation()
     if "dev" in only:
-        res["dev"] = dev(OUT_ROOT / "paper_dev" / "cache")
+        res["dev"] = dev(OUT_ROOT / "prior_size" / "cache")
     (out / "results.json").write_text(json.dumps(res, indent=1, default=float), encoding="utf-8")
     (out / "summary.md").write_text(summary(res), encoding="utf-8")
     print(f"[prior_size] written {out}")

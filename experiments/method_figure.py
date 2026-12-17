@@ -1,4 +1,4 @@
-"""Data plots of the method figure of the paper.
+"""Data plots for the system overview.
 
 The figure is assembled from the four SVGs made here; the photograph, the PCA trapezoid, the letter and chord chips,
 the captions, equation numbers and arrows are added in a drawing tool.
@@ -11,14 +11,14 @@ the captions, equation numbers and arrows are added in a drawing tool.
                  training strokes, shading by count n_k, transitions n_ab as arrows (width) and the stroke as a dot
   posterior.svg  p(k | y_j) of the stroke over the letters of the word, the other letters (summed) and a new letter
 
-Data: the first scored Perform take of the paper results, its replay (seed 0), and the letter model trained on the
+Data: the first scored Perform take of the evaluation results, its replay (seed 0), and the letter model trained on the
 Record takes (seed 0). The word is the first one after a hold of at least 4 s in the
 excerpt; the stroke is its fifth (letter d). The 2-D view of clusters.svg is a real linear projection of the
 34-D embedding, chosen by a seeded search to separate the shown letters (readability only).
 
 Run from the repository root (about 10 s):
-  python -B experiments/method_figure.py [results/paper/results]
-Options: --item NAME, --stroke K (index of the stroke within the word), --out DIR (default results/paper/figures/method).
+  python -B experiments/method_figure.py [results/evaluation/results]
+Options: --item NAME, --stroke K (index of the stroke within the word), --out DIR (default results/evaluation/figures/method).
 """
 import argparse
 import json
@@ -33,7 +33,7 @@ sys.path.insert(0, str(HERE.parents[1]))
 sys.path.insert(0, str(HERE.parent))
 warnings.filterwarnings("ignore")
 
-import paper_figures as PF  # noqa: E402  (palette, replay loader, recording structure)
+import plot_results as PF  # noqa: E402  (palette, replay loader, recording structure)
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 from matplotlib.patches import Ellipse, FancyArrowPatch, FancyBboxPatch, Rectangle  # noqa: E402
@@ -44,10 +44,10 @@ from temlim.eval.timing import item_grid  # noqa: E402
 from temlim.library import Library  # noqa: E402
 from temlim.model.letters import LetterModel  # noqa: E402
 from temlim.music.engine import MusicParams  # noqa: E402
-from temlim.paths import PAPER_ROOT  # noqa: E402
+from temlim.paths import EVALUATION_ROOT  # noqa: E402
 from temlim.signal.strokes import StrokeSegmenter, combined_speed  # noqa: E402
 
-# Times-compatible text (newtx in the paper), saved as outlines so it looks the same in any editor
+# Times-compatible text, saved as outlines so it looks the same in any editor
 plt.rcParams.update({"font.family": "STIXGeneral", "mathtext.fontset": "stix", "svg.fonttype": "path",
                      "axes.grid": False, "savefig.bbox": "standard", "savefig.pad_inches": 0})
 MM = 1 / 25.4
@@ -57,7 +57,7 @@ LEFT, RIGHT = PF.COLOR["perform"], PF.COLOR["adapt"]              # descriptor c
 CAT = PF.CAT                                                       # fallback colours for other letters
 POST = "#332288"
 FS, FS_S = 7.0, 5.6
-DEFAULT_OUT = PAPER_ROOT / "figures" / "method"
+DEFAULT_OUT = EVALUATION_ROOT / "figures" / "method"
 
 
 # ------------------------------------------------------------------------------------------------ data
@@ -324,7 +324,7 @@ def plot_posterior(ctx, w=21.5, h=27.0):
 # ------------------------------------------------------------------------------------------------ main
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("results", nargs="?", default=str(PAPER_ROOT / "results"))
+    ap.add_argument("results", nargs="?", default=str(EVALUATION_ROOT / "results"))
     ap.add_argument("--item", default=None)
     ap.add_argument("--stroke", type=int, default=4)
     ap.add_argument("--out", default=str(DEFAULT_OUT))

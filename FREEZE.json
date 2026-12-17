@@ -141,5 +141,5 @@
  },
  "frozen_at": "2026-11-27T11:43:23",
  "id": "3710e9f8c455",
- "note": "TEMLIM 1.0.0: method of the paper (17-chord set, MAP placement); package renamed from motion_tokens, supersedes 28778950f74d (rename only, same method)"
+ "note": "TEMLIM 1.0.0: 17-chord set with MAP placement; current method fingerprint supersedes 28778950f74d (same method)"
 }

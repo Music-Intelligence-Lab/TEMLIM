@@ -1,12 +1,11 @@
-"""Per-stroke data for the figure of the held-out-sequence test (see ../heldout_sequence.py). Not in the manuscript:
-the figure was set aside to stay within the page limit; Table 4 reports the same test.
+"""Per-stroke data for the held-out-sequence timeline figure (see ../heldout_sequence.py).
 
 For one seed and one withheld sequence, replays the six systematic performances with the model trained without that
 sequence, frozen (Perform) and growing (Perform + learn), and saves the tokens of every stroke.
 
 Run from the repository root:
-  python -B experiments/clip27/not_in_manuscript/heldout_timeline.py [--holdout C] [--seed 0]
-  -> results/clip27/heldout_timeline_<X>.npz, drawn by heldout_figure.py
+  python -B experiments/extended/additional/heldout_timeline.py [--holdout C] [--seed 0]
+  -> results/extended/heldout_timeline_<X>.npz, drawn by heldout_figure.py
 """
 import argparse
 import sys
@@ -14,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # experiments/clip27
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # experiments/extended
 import heldout_sequence as H  # noqa: E402
 from temlim.data.structure import load_structure  # noqa: E402
 from temlim.eval import replay as RP  # noqa: E402

@@ -14,7 +14,7 @@ Recording protocol (docs/recording_protocol.md):
   ... take --mode perform --model trained --script Perform_1 --midi winmm
   ... check <take>                acceptance check of a take
   ... annotate <take>             ground truth from the script and the rests of the take
-  ... results                     all tables and figures (experiments/paper_results.py)
+  ... results                     all tables and figures (experiments/run_results.py)
 Modes: record | teach | perform | adapt  (see temlim/session.py). MIDI: dry-run (default), winmm (Windows, loopMIDI)
 or coremidi (macOS, virtual source TEMLIM).
 """
@@ -60,10 +60,10 @@ def resolve_take(lib, name):
 
 
 def resolve_script(name):
-    from temlim.paths import PAPER_ROOT
+    from temlim.paths import EVALUATION_ROOT
     p = Path(name)
     if not p.exists():
-        p = PAPER_ROOT / "scripts" / f"{name}.json"
+        p = EVALUATION_ROOT / "scripts" / f"{name}.json"
     if not p.exists():
         raise FileNotFoundError(f"script '{name}' not found (run: python -m temlim plan, or give a .json path)")
     return json.loads(p.read_text(encoding="utf-8"))
@@ -193,12 +193,12 @@ def cmd_plan(a):
     """Scripts (JSON + cue sheet) and the ordered command list for one recording session."""
     from temlim import freeze
     from temlim.eval.protocol import cue_sheet, make_script
-    from temlim.paths import PAPER_ROOT
+    from temlim.paths import EVALUATION_ROOT
     words = {}
     for w in a.words:
         k, v = w.split("=")
         words[k] = float(v)
-    out = PAPER_ROOT / "scripts"
+    out = EVALUATION_ROOT / "scripts"
     out.mkdir(parents=True, exist_ok=True)
     cycles = int(round(-(-freeze.BOOTSTRAP_STROKES * 1.15 // sum(words.values()))))     # bootstrap + 15 % margin
     plan = [("Record", "record", {}, "--mode record"),
@@ -252,9 +252,9 @@ def cmd_freeze(a):
 
 def cmd_results(a, rest):
     sys.path.insert(0, str(HERE.parent / "experiments"))
-    import paper_results
-    sys.argv = ["paper_results.py"] + rest
-    paper_results.main()
+    import run_results
+    sys.argv = ["run_results.py"] + rest
+    run_results.main()
 
 
 def cmd_train(a):
@@ -300,7 +300,7 @@ def cmd_library(a):
 def cmd_ble_test(a):
     from temlim.library import Library
     from temlim.live.ble import GloveLink
-    from temlim.paths import PAPER_ROOT
+    from temlim.paths import EVALUATION_ROOT
     lib = Library()
     n = {0: 0, 1: 0}
     link = GloveLink(lambda h, t, x, host, late: n.__setitem__(h, n[h] + 1), rate_hz=a.rate, batch=a.batch,
@@ -319,7 +319,7 @@ def cmd_ble_test(a):
                       f"{st.get('retries')} conn {st.get('conn_interval_us')} us mtu {st.get('mtu')}", flush=True)
     finally:
         link.stop()
-    out = PAPER_ROOT / "ble_tests"
+    out = EVALUATION_ROOT / "ble_tests"
     out.mkdir(parents=True, exist_ok=True)
     f = out / f"ble_test_{time.strftime('%Y%m%d-%H%M%S')}{'_' + a.label if a.label else ''}.json"
     f.write_text(json.dumps(link.status(), indent=1, default=str))
@@ -330,12 +330,12 @@ def cmd_ble_test(a):
 
 def cmd_latency(a):
     from temlim.live.latency import analyze_wav
-    from temlim.paths import PAPER_ROOT
+    from temlim.paths import EVALUATION_ROOT
     r = analyze_wav(a.wav, a.min_gap)
     r.update(label=a.label, wav=str(a.wav), min_gap=a.min_gap)
     print(json.dumps({k: v for k, v in r.items() if k != "all_ms"}, indent=1))
     if not a.no_save:
-        out = PAPER_ROOT / "latency"
+        out = EVALUATION_ROOT / "latency"
         out.mkdir(parents=True, exist_ok=True)
         f = out / f"{Path(a.wav).stem}{'_' + a.label if a.label else ''}.json"
         f.write_text(json.dumps(r, indent=1), encoding="utf-8")
@@ -437,7 +437,7 @@ def main():
     fz.add_argument("--write", action="store_true", help="write FREEZE.json (once)")
     fz.add_argument("--note", default="")
     fz.set_defaults(fn=cmd_freeze)
-    sub.add_parser("results", help="tables and figures (arguments are passed to experiments/paper_results.py)", add_help=False)
+    sub.add_parser("results", help="tables and figures (arguments are passed to experiments/run_results.py)", add_help=False)
     tr = sub.add_parser("train")
     tr.add_argument("--takes", nargs="*")
     tr.add_argument("--labels", nargs="*", help="kept takes by label, e.g. Record_1 Record_2 Record_3 (the script name is the label)")

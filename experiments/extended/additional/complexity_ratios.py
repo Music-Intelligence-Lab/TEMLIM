@@ -1,16 +1,15 @@
-"""Is "the harmony is as complex as the movement" true by measures of sequence complexity, not only by entropy?
-Not in the manuscript, which reports the entropy ratio only (Table 5, column Information, from ../mapping_ablation.py).
+"""Compare sequence complexity of token and chord streams using entropy and Lempel-Ziv measures.
 
 For each evaluation performance (stored Perform replays) the token stream x and the chord stream sigma(x) are
 compared with three measures, each reported as chords / tokens:
 
-  H0   entropy of the symbol distribution (the "Information" of Table 5)
+  H0   entropy of the symbol distribution
   H1   entropy rate estimate: conditional entropy of a symbol given the previous one
   LZ   Lempel-Ziv (1976) complexity: number of phrases in the parsing of the sequence
 
 for the full chord assignment, the assignment without the crowding term, and random assignments.
 
-Run from the repository root:  python -B experiments/clip27/not_in_manuscript/complexity_ratios.py     (prints a table)
+Run from the repository root:  python -B experiments/extended/additional/complexity_ratios.py     (prints a table)
 """
 import sys
 from collections import Counter
@@ -18,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # experiments/clip27
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # experiments/extended
 import continuous_decode as CD  # noqa: E402
 import mapping_ablation as MA  # noqa: E402
 from temlim.eval import replay as RP  # noqa: E402

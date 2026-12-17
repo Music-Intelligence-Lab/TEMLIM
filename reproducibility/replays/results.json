@@ -91,7 +91,7 @@
     "label": "TeachSaved_3",
     "live": true,
     "source": "gloves",
-    "model": "paper3.npz",
+    "model": "source_model_3.npz",
     "annotated": true,
     "rating": null,
     "freeze": {
@@ -110,7 +110,7 @@
     "label": "TeachSaved_2",
     "live": true,
     "source": "gloves",
-    "model": "paper3.npz",
+    "model": "source_model_3.npz",
     "annotated": true,
     "rating": null,
     "freeze": {
@@ -129,7 +129,7 @@
     "label": "TeachSaved_1",
     "live": true,
     "source": "gloves",
-    "model": "paper3.npz",
+    "model": "source_model_3.npz",
     "annotated": true,
     "rating": null,
     "freeze": {
@@ -148,7 +148,7 @@
     "label": "PerformLearn_3",
     "live": true,
     "source": "gloves",
-    "model": "paper3.npz",
+    "model": "source_model_3.npz",
     "annotated": true,
     "rating": null,
     "freeze": {
@@ -167,7 +167,7 @@
     "label": "PerformLearn_2",
     "live": true,
     "source": "gloves",
-    "model": "paper3.npz",
+    "model": "source_model_3.npz",
     "annotated": true,
     "rating": null,
     "freeze": {
@@ -186,7 +186,7 @@
     "label": "PerformLearn_1",
     "live": true,
     "source": "gloves",
-    "model": "paper3.npz",
+    "model": "source_model_3.npz",
     "annotated": true,
     "rating": null,
     "freeze": {
@@ -205,7 +205,7 @@
     "label": "Perform_2",
     "live": true,
     "source": "gloves",
-    "model": "paper3.npz",
+    "model": "source_model_3.npz",
     "annotated": true,
     "rating": null,
     "freeze": {
@@ -224,7 +224,7 @@
     "label": "Perform_3",
     "live": true,
     "source": "gloves",
-    "model": "paper2.npz",
+    "model": "source_model_2.npz",
     "annotated": true,
     "rating": null,
     "freeze": {
@@ -243,7 +243,7 @@
     "label": "Perform_1",
     "live": true,
     "source": "gloves",
-    "model": "paper2.npz",
+    "model": "source_model_2.npz",
     "annotated": true,
     "rating": null,
     "freeze": {

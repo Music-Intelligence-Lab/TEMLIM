@@ -1,9 +1,6 @@
-"""Which sequences were danced in a continuous section, read from the token stream without occurrence boundaries.
+"""Decode sequence order in a continuous section from tokens, without occurrence boundaries.
 
-Manuscript: paragraph "Continuous Dancing" (Eqs. 7 and 8: accuracy 0.93 ± 0.04 over the twelve performances, 228
-occurrences, 0.46 with permuted labels, 0.98 on the sections with rests).
-
-experiments/paper_results.py scores continuous sections with estimated boundaries (the section is split in proportion
+experiments/run_results.py scores continuous sections with estimated boundaries (the section is split in proportion
 to the declared numbers of sub-movements), so token errors and boundary errors are mixed. This script avoids the
 boundaries:
 
@@ -15,11 +12,11 @@ boundaries:
              (sequence error rate; accuracy = 1 - error rate)
   chance     the same segmentation with the sequence labels of the templates shuffled
 
-It reads the replays saved by experiments/paper_results.py (results/paper/results/runs); nothing is re-run.
+It reads the replays saved by experiments/run_results.py (results/evaluation/results/runs); nothing is re-run.
 The other scripts of this folder import the paths and the helpers (load, lev, decode) from here.
 
 Run from the repository root, after `python -m temlim results`:
-  python -B experiments/clip27/continuous_decode.py     -> results/clip27/continuous_decode.json and a printed summary
+  python -B experiments/extended/continuous_decode.py     -> results/extended/continuous_decode.json and a printed summary
 """
 import json
 import sys
@@ -29,11 +26,11 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from temlim.data.structure import load_structure  # noqa: E402
-from temlim.paths import LIBRARY, PAPER_ROOT, ROOT  # noqa: E402
+from temlim.paths import LIBRARY, EVALUATION_ROOT, ROOT  # noqa: E402
 
-PAPER = PAPER_ROOT / "results"                    # written by experiments/paper_results.py (python -m temlim results)
-RUNS = PAPER / "runs"                             # one replay per performance, mode and seed
-OUT = ROOT / "results" / "clip27"                 # everything the scripts of this folder write
+RESULTS_DIR = EVALUATION_ROOT / "results"                    # written by experiments/run_results.py (python -m temlim results)
+RUNS = RESULTS_DIR / "runs"                             # one replay per performance, mode and seed
+OUT = ROOT / "results" / "extended"                 # everything the scripts of this folder write
 OUT.mkdir(parents=True, exist_ok=True)
 TAKES = sorted(p for p in (LIBRARY / "takes").iterdir() if p.is_dir() and "_record_" not in p.name)
 SEEDS = range(5)

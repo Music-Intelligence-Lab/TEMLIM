@@ -1,6 +1,6 @@
-"""Paper results: every number and figure of the results section, from the recordings to tables and plots.
+"""Evaluation results: metrics and figures computed from the recordings.
 
-Data   paper (default): the kept takes of the library that carry a ground truth (structure.json, written by
+Data   evaluation (default): the kept takes of the library that carry a ground truth (structure.json, written by
        `python -m temlim annotate`). Scripted record-mode takes are the training material (--train: names or
        labels); every annotated take is a test item.
        --dev: the eight development recordings (four with ground truth), leave-one-recording-out.
@@ -9,13 +9,13 @@ Rule   nothing is fitted on a test item: the letter model that scores item X is 
 Runs   each test item is replayed through the real-time engine (temlim.eval.replay) in the four letter modes, for
        --seeds random states of the only stochastic step (the GMM behind the prior covariance). Replays are
        deterministic. Takes recorded live additionally report what happened live (their own logs).
-Out    <out>/results.json        all numbers           <out>/tables/*.csv|tex   paper tables
-       <out>/figures/*.pdf|png   paper figures         <out>/figures/data/*.csv the numbers behind each figure
+Out    <out>/results.json        all metrics            <out>/tables/*.csv|tex   tables
+       <out>/figures/*.pdf|png   figures                <out>/figures/data/*.csv the numbers behind each figure
        <out>/REPORT.md           digest with evidence labels    <out>/runs/*.npz  per-run arrays (for the figures)
 
 Run from the repository root:
-  python -B experiments/paper_results.py            (paper dataset)
-  python -B experiments/paper_results.py --dev      (development recordings)
+  python -B experiments/run_results.py            (evaluation dataset)
+  python -B experiments/run_results.py --dev      (development recordings)
 """
 import argparse
 from datetime import datetime
@@ -39,7 +39,7 @@ from temlim.eval.timing import commit_lag  # noqa: E402
 from temlim.library import Library  # noqa: E402
 from temlim.live.latency import pct, take_latency  # noqa: E402
 from temlim.model.letters import LetterModel  # noqa: E402
-from temlim.paths import GT_SESSIONS, OUT_ROOT, PAPER_ROOT, UNLABELLED  # noqa: E402
+from temlim.paths import GT_SESSIONS, OUT_ROOT, EVALUATION_ROOT, UNLABELLED  # noqa: E402
 
 MODES = RP.LETTER_MODES
 L1_KEYS = ("nn_mixed", "nn_mixed_p", "nn_chance", "nn_all", "online_nn", "ler", "ned_within", "ned_between", "ned_ratio",
@@ -106,7 +106,7 @@ def dataset(a):
                 train_for=lambda n: [items[k] for k in train if k != n], library=str(lib.root))
 
 
-def paper_mode(meta):
+def recording_mode(meta):
     """The mode a live take was recorded in, in this script's names."""
     if meta.get("mode") == "teach":
         return "teach_fresh" if meta.get("fresh_encoder") else "teach"
@@ -368,7 +368,7 @@ def cross_take(ds, per, a, out):
 
 def latency(ds, a, out):
     """Algorithmic timing of every test item (no hardware), live stages of the takes recorded in real time, and
-    the physical tap tests found in <out>/latency or PAPER_ROOT/latency."""
+    the physical tap tests found in <out>/latency or EVALUATION_ROOT/latency."""
     res = dict(offline={}, live={}, tap=[], link={})
     pool = dict(lag=[], dur=[], lag_valley=[], lag_stop=[], transport=[])
     for n in ds["test"]:
@@ -407,13 +407,13 @@ def latency(ds, a, out):
             for k, v in st.items():
                 lsam.setdefault(k, []).append(np.asarray(v, float))
     live = {k: np.concatenate(v) for k, v in lsam.items() if len(v)}
-    for folder in (out / "latency", PAPER_ROOT / "latency"):
+    for folder in (out / "latency", EVALUATION_ROOT / "latency"):
         for f in sorted(folder.glob("*.json")) if folder.exists() else []:
             d = json.loads(f.read_text(encoding="utf-8"))
             d["file"] = f.name
             if d not in res["tap"]:
                 res["tap"].append(d)
-    for folder in (out / "ble_tests", PAPER_ROOT / "ble_tests"):
+    for folder in (out / "ble_tests", EVALUATION_ROOT / "ble_tests"):
         for f in sorted(folder.glob("*.json")) if folder.exists() else []:
             res.setdefault("ble_tests", []).append(dict(file=f.name, hands=json.loads(f.read_text(encoding="utf-8"))))
     res["pooled"] = dict(commit_lag_ms=pct(samples["lag"]), commit_lag_valley_ms=pct(samples["lag_valley"]),
@@ -432,7 +432,7 @@ def live_results(ds, a, out):
     res = {}
     for n in ds["test"]:
         f, meta = ds["items"][n], ds["meta"][n]
-        if not RP.is_take(f) or paper_mode(meta) not in MODES:
+        if not RP.is_take(f) or recording_mode(meta) not in MODES:
             continue
         with np.load(f / "strokes.npz") as z:
             times, m = z["times"], z["meta"]
@@ -454,7 +454,7 @@ def live_results(ds, a, out):
         sc = score_run(run, load_structure(f), a.shuffles)
         if sc is None:
             continue
-        sc["mode"] = paper_mode(meta)
+        sc["mode"] = recording_mode(meta)
         sc["source"] = meta.get("source")
         # reproducibility of the live decisions by an offline replay with the model the take used
         mp = meta.get("model")
@@ -590,7 +590,7 @@ def main():
                     help="main: replay only the runs with unlabelled strokes, keep the stored scores of the others")
     ap.add_argument("--no-figures", action="store_true")
     a = ap.parse_args()
-    out = Path(a.out) if a.out else (OUT_ROOT / "paper_dev" if a.dev else PAPER_ROOT / "results")
+    out = Path(a.out) if a.out else (OUT_ROOT / "evaluation" if a.dev else EVALUATION_ROOT / "results")
     out.mkdir(parents=True, exist_ok=True)
     ds = dataset(a)
     path = out / "results.json"
@@ -639,10 +639,10 @@ def main():
     cross = {n: {int(s): v for s, v in d.items()} for n, d in res.get("cross_take", {}).items()}
     res["summary"] = summarize(per, cross, res.get("stability", {}), ds["test"], res.get("baselines", {}))
     save()
-    from paper_tables import write_tables
+    from summarize_results import write_tables
     write_tables(res, out)
     if not a.no_figures:
-        from paper_figures import make_all
+        from plot_results import make_all
         make_all(out, ds["items"])
     print(f"[done] {out}", flush=True)
 

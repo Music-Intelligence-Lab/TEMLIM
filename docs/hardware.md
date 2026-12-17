@@ -31,4 +31,4 @@ python -m temlim ble-test --seconds 60
 ```
 
 prints, every 2 s and per glove, connection state, samples, gaps, resends, reconnects, transport latency and the
-firmware status (battery, queue, MTU), and writes a JSON report to `results/paper/ble_tests/`.
+firmware status (battery, queue, MTU), and writes a JSON report to `results/evaluation/ble_tests/`.

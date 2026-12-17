@@ -1,21 +1,21 @@
-"""Do the scores hold when the block section is left out of the scoring?  A robustness check, not in the manuscript.
+"""Check whether scores hold when the block section is left out.
 
-In the manuscript, each occurrence of the mixed section is matched against ALL occurrences with measured boundaries of
-the same performance, block section included. Here the pool is the mixed section alone, for every score that used the
+By default, each occurrence of the mixed section is matched against ALL occurrences with measured boundaries of the
+same performance, block section included. Here the pool is the mixed section alone, for every score that used the
 block occurrences: nearest-neighbour accuracy (and its online version), distances, substitutions and
 insertions/deletions, the stroke-count and duration baselines, and the templates of the continuous-section decoding.
 
-Run from the repository root:  python -B experiments/clip27/not_in_manuscript/mixed_only.py     (prints the tables)
+Run from the repository root:  python -B experiments/extended/additional/mixed_only.py     (prints the tables)
 """
 import sys
 from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # experiments/clip27
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # experiments/extended
 import continuous_decode as CD  # noqa: E402
 sys.path.insert(0, str(CD.ROOT / "experiments"))
-from paper_results import count_duration_baselines  # noqa: E402
+from run_results import count_duration_baselines  # noqa: E402
 from temlim.data.structure import load_structure  # noqa: E402
 from temlim.eval import metrics as M  # noqa: E402
 
@@ -82,7 +82,7 @@ def one(t, mode, seed, mixed_only):
 
 
 res = {}
-for pool, mixed_only in (("block + mixed (paper)", False), ("mixed only", True)):
+for pool, mixed_only in (("block + mixed (baseline)", False), ("mixed only", True)):
     print(f"\n== pool: {pool}")
     for mode in MODES:
         per = {}
@@ -123,4 +123,4 @@ for seed in range(5):
             n += len(declared)
         acc.setdefault(t.name, []).append(1 - err / n)
 v = [np.mean(a) for a in acc.values()]
-print(f"  accuracy {np.mean(v):.2f} ± {np.std(v, ddof=1):.2f} over {len(v)} performances (paper, block + mixed templates: 0.93 ± 0.04)")
+print(f"  accuracy {np.mean(v):.2f} ± {np.std(v, ddof=1):.2f} over {len(v)} performances (baseline, block + mixed templates)")

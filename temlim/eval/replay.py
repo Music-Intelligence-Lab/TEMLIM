@@ -4,7 +4,7 @@ An 'item' is a development recording name ("P01") or a take folder. run_item rep
 order and at maximum speed, through the same Engine that runs live, in one of the instrument's modes, and returns
 everything the evaluation needs. Replays are deterministic: the same item, model and mode give the same output.
 
-Modes (paper names -> engine):
+Modes (recording workflow names -> engine):
   record        no letters, no music (descriptors only; training material)
   perform       trained letters, fixed                         (frozen)
   adapt         trained letters that keep learning             (adaptive)

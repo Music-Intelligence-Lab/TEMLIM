@@ -5,7 +5,8 @@ library/
   takes/<take>/      kept takes (raw.npz, strokes.npz, ticks.npz, events.jsonl, music.mid, summary.json, take.json)
   trash/<take>/      discarded takes (recoverable; never deleted automatically)
   models/<name>.npz  trained letter models (+ <name>.json with provenance)
-  ble_cache.json     glove addresses (fast reconnect)
+
+Local/ble_cache.json stores the private glove addresses used for fast reconnect.
 Takes are identified by '<YYYYmmdd-HHMMSS>_<mode>' plus an optional label.
 """
 from datetime import datetime
@@ -15,7 +16,7 @@ import shutil
 
 import numpy as np
 
-from .paths import LIBRARY
+from .paths import LIBRARY, LOCAL
 
 
 class Library:
@@ -117,7 +118,14 @@ class Library:
 
     @property
     def ble_cache(self):
-        return self.root / "ble_cache.json"
+        if self.root.resolve() != LIBRARY.resolve():
+            return self.root / "ble_cache.json"
+        cache = LOCAL / "ble_cache.json"
+        legacy = self.root / "ble_cache.json"
+        if legacy.is_file() and not cache.exists():
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(legacy), str(cache))
+        return cache
 
 
 def _slug(s):

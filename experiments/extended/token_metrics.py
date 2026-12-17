@@ -1,5 +1,6 @@
-"""Table 3 of the manuscript (token metrics per mode) and the numbers quoted in its text. Reads stored replays and
-results only (results/paper/results and results/clip27/tokenizer_baselines.json), so run tokenizer_baselines.py first.
+"""Compute token metrics by workflow from stored replays.
+
+Reads stored replays and baseline results; run tokenizer_baselines.py first.
 
   rests        measured duration of the rests between occurrences in the sections with rests (Sect. "Recordings")
   errors       token differences between repetitions of a sequence, split into substitutions (the same stroke gets
@@ -8,12 +9,11 @@ results only (results/paper/results and results/clip27/tokenizer_baselines.json)
   paired       continuous-section accuracy of the online DP-GMM against each other tokenizer, per performance
   misc         vocabulary sizes, tokens created and removed, strokes that keep the chord, silent start of the fresh
                mode (Sect. "Performance Modes", "Learning the Vocabulary during the Performance", "Chord Mapping")
-  table 3      the rows of Table 3: tokens, accuracy, within, between and the two baselines are the scores that
-               experiments/paper_results.py stored in results.json for the occurrences with measured boundaries,
-               averaged here over the six systematic performances; Subst. and Ins./del. are the error split above
+  summary      token counts, accuracy, within/between distances and baseline metrics; substitutions and
+               insertions/deletions are the error split above
 
 Run from the repository root:
-  python -B experiments/clip27/token_metrics.py     -> a printed summary and results/clip27/token_metrics.json
+  python -B experiments/extended/token_metrics.py     -> a printed summary and results/extended/token_metrics.json
 """
 import json
 import sys
@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import continuous_decode as CD  # noqa: E402
 from temlim.data.structure import load_structure  # noqa: E402
 
-RES = json.loads((CD.PAPER / "results.json").read_text())
+RES = json.loads((CD.RESULTS_DIR / "results.json").read_text())
 MODES = ("perform", "adapt", "teach", "teach_fresh")
 TAKES = CD.TAKES
 STRUCT = {t.name: load_structure(t) for t in TAKES}

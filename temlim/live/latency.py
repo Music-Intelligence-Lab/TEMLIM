@@ -10,7 +10,7 @@ unmatched events, and reports median, IQR, p95 and jitter (SD). With a mono file
 the tap and the loudspeaker), onsets are paired in time
 order (tap, then synth), which needs taps at least min_gap s apart and a quiet room.
 The internal chain (glove timestamp -> host arrival -> stroke commit / hit -> MIDI send) is logged per take and
-reported by experiments/paper_results.py (transport, commit and MIDI lateness); the physical test adds the audio side
+reported by experiments/run_results.py (transport, commit and MIDI lateness); the physical test adds the audio side
 (driver buffer, synth, DAC) that the host cannot see.
 """
 import numpy as np

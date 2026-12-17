@@ -1,31 +1,30 @@
 # Experiments
 
-Scripts behind the results and the label-free parameter choices of the paper. Run them from the repository root.
+Scripts for evaluating recorded takes, generating figures and examining label-free parameter choices. Run commands from
+the repository root.
 
 | Script | What it computes | Output |
 |---|---|---|
-| `paper_results.py` | every scored take replayed through the real-time engine in the four workflows (5 seeds): letter metrics, count and duration baselines, seed stability, cross-take retrieval, harmony metrics, latency stages, replay of each live take in its own workflow | `results/paper/results/` |
-| `paper_tables.py` | tables (CSV + LaTeX) and `REPORT.md` from `results.json` | `tables/`, `REPORT.md` |
-| `paper_figures.py` | figures (PDF + PNG), the numbers behind each figure, generated captions | `figures/` |
-| `method_figure.py` | the four data plots of the method figure (SVG): combined speed of one word, descriptor of one stroke, DP-GMM letter space, letter posterior | `results/paper/figures/method/` |
-| `label_free_tuning.py` | stop confirmation and smoothing of the segmenter, vocabulary hyperparameters, trajectory points, bootstrap size of the fresh space, on the development recordings without labels | `results/development/tuning/` |
-| `prior_size.py` | size G of the GMM behind the prior covariance: held-out likelihood vs BIC | `results/development/prior_size/` |
+| `run_results.py` | Replays scored takes through the real-time engine in each workflow and computes movement, harmony and latency metrics | `results/evaluation/results/` |
+| `summarize_results.py` | Tables and a report from a results directory | `tables/`, `REPORT.md` |
+| `plot_results.py` | Figures and the data behind each figure | `figures/` |
+| `method_figure.py` | Data plots for the system overview | `results/evaluation/figures/method/` |
+| `label_free_tuning.py` | Segmenter, vocabulary and bootstrap parameter studies on development recordings | `results/development/tuning/` |
+| `prior_size.py` | Held-out likelihood and BIC comparison for the prior covariance size | `results/development/prior_size/` |
 
 ```powershell
-python -m temlim results                       # same as: python -B experiments/paper_results.py
-python -B experiments/paper_results.py --only latency live
-python -B experiments/paper_tables.py results/paper/results
-python -B experiments/paper_figures.py results/paper/results
-python -B experiments/method_figure.py results/paper/results
+python -m temlim results
+python -B experiments/run_results.py --only latency live
+python -B experiments/summarize_results.py results/evaluation/results
+python -B experiments/plot_results.py results/evaluation/results
+python -B experiments/method_figure.py results/evaluation/results
 python -B experiments/label_free_tuning.py --only segmenter bootstrap
-python -B experiments/prior_size.py paper
+python -B experiments/prior_size.py evaluation
 ```
 
-`paper_results.py` needs the kept takes in `data/library/takes/`: the Record takes (training material) and the
-annotated takes of the other workflows (scored). `--dev` runs the same passes on the development recordings,
-leaving one recording out. Every run stores the method fingerprint (`FREEZE.json`) with its results.
+`run_results.py` needs the kept takes in `data/library/takes/`: Record takes for training and annotated takes from the
+other workflows for scoring. `--dev` runs the same passes on development recordings, leaving one recording out. Each
+run stores the method fingerprint (`FREEZE.json`) with its outputs.
 
-## Paper-specific analyses
-
-The additional paper figures, tables and analyses are documented in [`clip27/`](clip27/README.md). The final figure
-PDFs and the pinned inputs to the two scripted camera-ready figures are in [`../paper/`](../paper/).
+Additional analyses are documented in [`extended/`](extended/README.md); the selected figure PDFs and their stored
+replay inputs are in [`../reproducibility/`](../reproducibility/).

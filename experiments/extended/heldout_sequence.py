@@ -1,7 +1,5 @@
 """Does the vocabulary grow correctly when new material appears?
 
-Manuscript: paragraph "New Material" and Table 4 (vocabulary growth when one sequence is withheld from training).
-
 The evaluation takes repeat the three sequences (A, B, C) of the training takes, so vocabulary growth is
 never tested on new material. This script builds that test from the existing recordings:
 
@@ -13,8 +11,8 @@ the rests, so X can be removed cleanly. Each of the six evaluation takes that ha
 H in Perform (frozen vocabulary) and Perform + learn (growing vocabulary), and with F in Perform as the reference.
 
 Run from the repository root (about 10 minutes; it replays 6 performances x 3 withheld sequences x 3 seeds):
-  python -B experiments/clip27/heldout_sequence.py [--seeds 3] [--holdout C A B]
-Output: results/clip27/heldout_sequence.json and a printed summary. Rows of Table 4, per withheld sequence:
+  python -B experiments/extended/heldout_sequence.py [--seeds 3] [--holdout C A B]
+Output: results/extended/heldout_sequence.json and a printed summary. Rows of Table 4, per withheld sequence:
   Tokens      k_trained -> k_final (reference model: k_reference)
   New tokens  new_share_X (withheld), new_share_other (known)
   AMI         ami_X_frozen, ami_X_grown          Stability  ami_other_stability
@@ -29,14 +27,14 @@ import numpy as np
 from sklearn.metrics import adjusted_mutual_info_score as ami
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from continuous_decode import OUT, PAPER  # noqa: E402  (paths; also puts the repository root on sys.path)
+from continuous_decode import OUT, RESULTS_DIR  # noqa: E402  (paths; also puts the repository root on sys.path)
 from temlim.data.structure import load_structure  # noqa: E402
 from temlim.eval import replay as RP  # noqa: E402
 from temlim.model.letters import LetterModel  # noqa: E402
 from temlim.paths import LIBRARY  # noqa: E402
 
 TAKES = LIBRARY / "takes"
-CACHE = PAPER / "cache"
+CACHE = RESULTS_DIR / "cache"
 TRAIN = ("Record_1", "Record_2")
 TEST = ("Perform_1", "Perform_2", "PerformLearn_1", "PerformLearn_2", "PerformLearn_3", "TeachFresh_1")
 

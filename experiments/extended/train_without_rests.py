@@ -1,20 +1,17 @@
-"""Can the vocabulary be trained on movement without rests?
+"""Compare vocabularies trained on movement with and without rests.
 
-Manuscript: last sentence of the paragraph "Continuous Dancing" (a model trained only on the continuous sections
-reaches 0.98 with rests and 0.92 in continuous dancing).
-
-The model of the paper is trained on the three Record performances, which contain sections with rests between
+The baseline model is trained on the three Record performances, which contain sections with rests between
 occurrences and continuous sections. Training only ever sees strokes (no occurrence boundaries, no labels), but the rests still
 shape the data. Here the model is fitted on three pools of training strokes and frozen:
 
-  all          every stroke of the three Record performances (the model of the paper)
+  all          every stroke of the three Record performances
   continuous   only the strokes of sections WITHOUT rests (all of Record 3, the continuous sections of Record 1 and 2)
   rests        only the strokes of sections WITH rests (block and mixed sections of Record 1 and 2)
 
-and scored on the twelve evaluation performances exactly as in the paper: nearest-neighbour accuracy on the six
+and scored on the twelve evaluation performances: nearest-neighbour accuracy on the six
 performances with rests, and the order of the sequences decoded from the continuous sections.
 
-Run from the repository root:  python -B experiments/clip27/train_without_rests.py [--seeds 3]     (prints a table)
+Run from the repository root:  python -B experiments/extended/train_without_rests.py [--seeds 3]     (prints a table)
 """
 import argparse
 import sys

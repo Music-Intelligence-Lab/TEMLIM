@@ -1,15 +1,14 @@
-"""Timeline figure of the held-out-sequence test (heldout.pdf). Not in the manuscript: it was set aside to stay within
-the page limit, and Table 4 (../heldout_sequence.py) reports the same test.
+"""Timeline figure of the held-out-sequence test.
 
 Run from the repository root, after heldout_timeline.py:
-  python -B experiments/clip27/not_in_manuscript/heldout_figure.py     -> results/clip27/figures/heldout.pdf, .png
+  python -B experiments/extended/additional/heldout_figure.py     -> results/extended/figures/heldout.pdf, .png
 """
 import sys
 from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # experiments/clip27
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # experiments/extended
 import continuous_decode as CD  # noqa: E402  (paths; also puts the repository root on sys.path)
 sys.path.insert(0, str(CD.ROOT / "experiments"))
 
@@ -19,7 +18,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Patch, Rectangle  # noqa: E402
 
-import paper_figures as PF  # noqa: E402  (sets the rcParams shared by all figures of the paper)
+import plot_results as PF  # noqa: E402  (sets the shared rcParams)
 
 OUT = CD.OUT / "figures"
 OUT.mkdir(parents=True, exist_ok=True)
